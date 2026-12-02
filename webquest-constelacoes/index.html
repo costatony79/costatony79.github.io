@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebQuest Caçadores de Estrelas</title>
+<meta name="description" content="WebQuest de Ciências para o 5º ano sobre constelações e telescópios: cinco estações de pesquisa, respostas do grupo e o Cartão do Céu.">
+<meta name="theme-color" content="#0b1730">
+<style>
+  :root {
+    --fundo: #0b1730; --fundo2: #16305c; --painel: rgba(255,255,255,.07); --borda: rgba(255,255,255,.16);
+    --texto: #f3f7ff; --suave: #b3c3e0; --estrela: #ffd24a; --menta: #46e0a0; --coral: #ff8a7a; --ceu: #7cc4ff;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--fundo); scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--texto);
+    background:
+      radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 72% 9%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 40% 30%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 40%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 25% 62%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 60% 75%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 88%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 94% 82%, #fff 50%, transparent 51%),
+      radial-gradient(circle at 50% -10%, var(--fundo2), var(--fundo) 65%);
+    background-attachment: fixed;
+    font: 17px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  a { color: var(--ceu); }
+  .topo { text-align: center; padding: 28px 16px 8px; }
+  .topo svg { width: 120px; height: 120px; }
+  h1 { margin: 6px 0 0; font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 900; letter-spacing: .01em; }
+  h1 span { color: var(--estrela); }
+  .sub { color: var(--suave); margin: 4px 0 0; font-weight: 600; }
+  nav.menu { position: sticky; top: 0; z-index: 5; background: rgba(11,23,48,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--borda); }
+  nav.menu ul { list-style: none; margin: 0 auto; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 1000px; }
+  nav.menu a { display: block; padding: 6px 14px; border-radius: 999px; text-decoration: none; color: var(--texto); font-weight: 700; font-size: .95rem; background: rgba(255,255,255,.08); }
+  nav.menu a:hover, nav.menu a:focus-visible { background: var(--estrela); color: #2a2100; outline: none; }
+  main { max-width: 900px; margin: 0 auto; padding: 8px 16px 40px; }
+  section { margin-top: 28px; scroll-margin-top: 64px; }
+  h2 { font-size: 1.5rem; margin: 0 0 10px; color: var(--estrela); display: flex; align-items: center; gap: 10px; }
+  h2 .num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--estrela); color: #2a2100; font-size: 1rem; }
+  .painel { background: var(--painel); border: 1px solid var(--borda); border-radius: 16px; padding: 18px 20px; }
+  .painel p:first-child { margin-top: 0; } .painel p:last-child { margin-bottom: 0; }
+  ol.passos { margin: 0; padding-left: 1.3em; } ol.passos li { margin: 6px 0; }
+  .grupo { display: grid; gap: 10px; }
+  label.campo { display: block; font-weight: 700; margin-bottom: 4px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; color: var(--texto); background: rgba(0,0,0,.25);
+    border: 1px solid var(--borda); border-radius: 10px; padding: 9px 12px;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible { outline: 3px solid var(--estrela); outline-offset: 1px; border-color: transparent; }
+  .estacao { margin-top: 18px; }
+  .estacao header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .estacao h3 { margin: 0; font-size: 1.2rem; }
+  .estacao h3 small { display: block; color: var(--suave); font-weight: 600; font-size: .85rem; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; text-decoration: none; background: var(--estrela); color: #2a2100; }
+  .btn.sec { background: rgba(255,255,255,.14); color: var(--texto); }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .fonte { font-size: .9rem; color: var(--suave); margin: 0 0 10px; }
+  .apostila { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(70,224,160,.18); color: var(--menta); font-weight: 800; }
+  .q { margin-top: 12px; }
+  .q label { font-weight: 700; display: block; margin-bottom: 4px; }
+  .progresso { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; margin: 10px 0 4px; }
+  .progresso div { height: 100%; width: 0; background: linear-gradient(90deg, var(--menta), var(--estrela)); transition: width .3s; }
+  .nota { font-size: .9rem; color: var(--suave); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  th { color: var(--estrela); }
+  .cartao { display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: center; }
+  .cartao svg { width: 100%; height: auto; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .aviso { min-height: 1.4em; color: var(--menta); font-weight: 700; margin-top: 8px; }
+  #resumo .bloco { margin-top: 12px; }
+  #resumo .bloco h4 { margin: 0 0 4px; color: var(--ceu); }
+  #resumo p { margin: 2px 0; }
+  .rodape { text-align: center; color: var(--suave); font-size: .9rem; padding: 10px 16px 24px; }
+  @media (max-width: 560px) { .cartao { grid-template-columns: 1fr; } .cartao svg { max-width: 160px; margin: 0 auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .progresso div { transition: none; } }
+  @media print {
+    body { background: #fff; color: #000; font-size: 12pt; }
+    body > *:not(.so-impressao) { display: none !important; }
+    .so-impressao { display: block !important; }
+    #resumo h4 { color: #000; }
+  }
+  .so-impressao { display: none; }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <svg viewBox="0 0 120 120" role="img" aria-label="Desenho do Cruzeiro do Sul">
+    <g stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="3 4">
+      <line x1="60" y1="14" x2="60" y2="104"/><line x1="26" y1="56" x2="94" y2="50"/>
+    </g>
+    <g fill="#ffd24a">
+      <circle cx="60" cy="14" r="5"/><circle cx="60" cy="104" r="6.5"/><circle cx="26" cy="56" r="5.5"/>
+      <circle cx="94" cy="50" r="4.5"/><circle cx="74" cy="72" r="3"/>
+    </g>
+  </svg>
+  <h1>Caçadores de <span>Estrelas</span></h1>
+  <p class="sub">WebQuest de Ciências · Constelações e telescópios · 5º ano</p>
+</div>
+
+<nav class="menu" aria-label="Partes da WebQuest">
+  <ul>
+    <li><a href="#introducao">Introdução</a></li>
+    <li><a href="#tarefa">Tarefa</a></li>
+    <li><a href="#processo">Processo</a></li>
+    <li><a href="#cartao">Cartão do Céu</a></li>
+    <li><a href="#avaliacao">Avaliação</a></li>
+    <li><a href="#conclusao">Conclusão</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section id="introducao">
+    <h2>✨ Introdução</h2>
+    <div class="painel">
+      <p>Desde muito tempo, as pessoas olham para o céu e ligam as estrelas com linhas imaginárias, formando desenhos: as <strong>constelações</strong>.</p>
+      <p>Os povos indígenas usavam o céu como um calendário, para saber a hora de plantar, colher e pescar. Hoje, os cientistas mandam <strong>telescópios</strong> para o espaço para enxergar cada vez mais longe.</p>
+      <p>Agora é a vez de vocês investigarem o céu!</p>
+    </div>
+  </section>
+
+  <section id="tarefa">
+    <h2>🎯 Tarefa</h2>
+    <div class="painel">
+      <p>Em grupo, vocês vão visitar <strong>cinco estações</strong>, pesquisar nos sites e na apostila e responder às perguntas aqui mesmo, nesta página.</p>
+      <p>No final, vão criar um <strong>Cartão do Céu</strong> e apresentar para a turma.</p>
+    </div>
+  </section>
+
+  <section id="processo">
+    <h2>🧭 Processo</h2>
+    <div class="painel">
+      <ol class="passos">
+        <li>Escrevam o nome dos integrantes do grupo.</li>
+        <li>Em cada estação, leiam as perguntas <strong>antes</strong> de abrir o site.</li>
+        <li>Cliquem em <strong>Abrir o site</strong>. Ele abre em outra aba; para voltar, cliquem na aba da WebQuest.</li>
+        <li>Procurem as respostas no texto e escrevam com as palavras do grupo.</li>
+        <li>Usem só os sites indicados.</li>
+      </ol>
+      <div class="grupo" style="margin-top:16px">
+        <div>
+          <label class="campo" for="integrantes">Integrantes do grupo</label>
+          <input type="text" id="integrantes" data-chave="integrantes" placeholder="Ex.: Ana, Bruno, Carla e Davi" autocomplete="off">
+        </div>
+      </div>
+      <div class="progresso" aria-hidden="true"><div id="barra"></div></div>
+      <p class="nota" id="contador">0 de 0 perguntas respondidas</p>
+    </div>
+
+    <div id="estacoes"></div>
+  </section>
+
+  <section id="cartao">
+    <h2>🌌 Produto final: o Cartão do Céu</h2>
+    <div class="painel cartao">
+      <svg viewBox="0 0 160 120" role="img" aria-label="Exemplo de cartão com as Três Marias">
+        <rect x="2" y="2" width="156" height="116" rx="12" fill="#16305c" stroke="#ffd24a" stroke-width="2"/>
+        <g stroke="rgba(255,255,255,.4)" stroke-width="1.2" stroke-dasharray="3 3">
+          <line x1="40" y1="30" x2="68" y2="58"/><line x1="68" y1="58" x2="80" y2="60"/><line x1="80" y1="60" x2="92" y2="62"/>
+          <line x1="92" y1="62" x2="122" y2="32"/><line x1="68" y1="58" x2="44" y2="96"/><line x1="92" y1="62" x2="118" y2="94"/>
+        </g>
+        <g fill="#fff"><circle cx="40" cy="30" r="3.5"/><circle cx="122" cy="32" r="3"/><circle cx="44" cy="96" r="3"/><circle cx="118" cy="94" r="4"/></g>
+        <g fill="#ffd24a"><circle cx="68" cy="58" r="3.5"/><circle cx="80" cy="60" r="3.5"/><circle cx="92" cy="62" r="3.5"/></g>
+      </svg>
+      <div>
+        <p>Em uma folha, o grupo vai:</p>
+        <ol class="passos">
+          <li>desenhar uma constelação: o Cruzeiro do Sul, Órion (com as Três Marias) ou uma constelação indígena;</li>
+          <li>escrever o nome da constelação;</li>
+          <li>escrever <strong>três curiosidades</strong> que descobriu na WebQuest.</li>
+        </ol>
+        <p>Depois, um integrante apresenta o cartão para a turma.</p>
+      </div>
+    </div>
+    <div class="painel" style="margin-top:12px">
+      <label class="campo" for="curiosidades">Rascunho: as três curiosidades do grupo</label>
+      <textarea id="curiosidades" data-chave="curiosidades" placeholder="1.&#10;2.&#10;3."></textarea>
+    </div>
+  </section>
+
+  <section id="avaliacao">
+    <h2>✅ Avaliação</h2>
+    <div class="painel">
+      <table>
+        <thead><tr><th>O grupo…</th><th>Para conseguir</th></tr></thead>
+        <tbody>
+          <tr><td>respondeu às perguntas das cinco estações</td><td>todas as respostas preenchidas</td></tr>
+          <tr><td>escreveu com as próprias palavras</td><td>não copiou frases inteiras do site</td></tr>
+          <tr><td>usou apenas os sites indicados</td><td>pesquisou só pelos botões da página</td></tr>
+          <tr><td>trabalhou em equipe</td><td>todos ajudaram a ler, escrever e desenhar</td></tr>
+          <tr><td>criou e apresentou o Cartão do Céu</td><td>desenho + três curiosidades</td></tr>
+        </tbody>
+      </table>
+      <div class="acoes">
+        <button type="button" class="btn" id="imprimir">🖨️ Imprimir ou salvar as respostas</button>
+        <button type="button" class="btn sec" id="copiar">📋 Copiar as respostas</button>
+        <button type="button" class="btn sec" id="limpar">🧹 Apagar tudo (novo grupo)</button>
+      </div>
+      <p class="aviso" id="aviso" role="status"></p>
+    </div>
+  </section>
+
+  <section id="conclusao">
+    <h2>🚀 Conclusão</h2>
+    <div class="painel">
+      <p>Parabéns, caçadores de estrelas! Vocês descobriram que olhar para o céu ajuda a contar o tempo, a se orientar e a conhecer o Universo.</p>
+      <p>Na próxima noite de céu limpo, procurem o Cruzeiro do Sul!</p>
+    </div>
+  </section>
+</main>
+
+<p class="rodape">WebQuest feita por Prof. Tony Costa · E. M. Juslany de Souza Flores · <a href="https://costatony79.github.io/">outros apps</a></p>
+
+<div class="so-impressao" id="resumo"></div>
+
+<script>
+const ESTACOES = [
+  { titulo: "O que são constelações?", fonte: "Toda Matéria – Principais constelações",
+    url: "https://www.todamateria.com.br/principais-constelacoes/",
+    perguntas: ["O que é uma constelação?",
+      "Quantas constelações são reconhecidas oficialmente hoje?",
+      "Qual é a constelação mais importante do hemisfério sul?",
+      "As Três Marias fazem parte de qual constelação?"] },
+  { titulo: "O céu na bandeira do Brasil", fonte: "Espaço do Conhecimento UFMG – A esfera celeste e a bandeira do Brasil",
+    url: "https://www.ufmg.br/espacodoconhecimento/blog-espaco/a-esfera-celeste-e-a-bandeira-do-brasil/",
+    perguntas: ["Que constelações o texto cita na bandeira do Brasil?",
+      "O que cada estrela da bandeira representa?",
+      "Quantas estrelas principais formam o Cruzeiro do Sul?",
+      "Por que as constelações aparecem invertidas (espelhadas) na bandeira?"] },
+  { titulo: "O céu dos povos indígenas", fonte: "Apostila de Ciências – constelações indígenas",
+    url: null,
+    perguntas: ["Cite duas constelações indígenas estudadas na apostila.",
+      "A chegada de qual estação do ano a constelação da Ema anuncia?",
+      "Para que os povos indígenas usavam as constelações no dia a dia?"] },
+  { titulo: "Por que mandar telescópios para o espaço?", fonte: "Espaço do Conhecimento UFMG – Por que enviamos telescópios ao espaço?",
+    url: "https://www.ufmg.br/espacodoconhecimento/blog-espaco/por-que-enviamos-telescopios-ao-espaco/",
+    perguntas: ["Por que um telescópio no espaço enxerga melhor do que um na Terra? Dê um motivo.",
+      "Quem foi um dos primeiros a usar o telescópio para observar o céu? O que ele observou?"] },
+  { titulo: "O telescópio James Webb", fonte: "Espaço do Conhecimento UFMG – A história do maior telescópio espacial já criado",
+    url: "https://www.ufmg.br/espacodoconhecimento/blog-espaco/a-historia-do-maior-telescopio-espacial-ja-criado/",
+    perguntas: ["Em que data o telescópio James Webb foi lançado?",
+      "Em que ano foi lançado o telescópio Hubble?",
+      "De que são feitos os espelhos do James Webb?",
+      "Que tipo de luz o James Webb usa para enxergar através da poeira e dos gases?"] }
+];
+
+const PREFIXO = "webquest-estrelas:";
+const ler = k => { try { return localStorage.getItem(PREFIXO + k) || ""; } catch (e) { return ""; } };
+const gravar = (k, v) => { try { localStorage.setItem(PREFIXO + k, v); } catch (e) {} };
+
+const caixa = document.getElementById("estacoes");
+ESTACOES.forEach((e, i) => {
+  const art = document.createElement("article");
+  art.className = "painel estacao";
+  art.id = "estacao-" + (i + 1);
+  const botao = e.url
+    ? `<a class="btn" href="${e.url}" target="_blank" rel="noopener">🔗 Abrir o site</a>`
+    : `<span class="apostila">📘 Use a apostila</span>`;
+  art.innerHTML = `
+    <header>
+      <h2 style="margin:0"><span class="num">${i + 1}</span><span style="color:var(--texto);font-size:1.2rem">${e.titulo}</span></h2>
+      ${botao}
+    </header>
+    <p class="fonte">Fonte: ${e.fonte}</p>
+    ${e.perguntas.map((p, j) => `
+      <div class="q">
+        <label for="r${i}_${j}">${j + 1}. ${p}</label>
+        <textarea id="r${i}_${j}" data-chave="r${i}_${j}" data-resposta></textarea>
+      </div>`).join("")}`;
+  caixa.appendChild(art);
+});
+
+const campos = document.querySelectorAll("[data-chave]");
+const respostas = document.querySelectorAll("[data-resposta]");
+function atualizar() {
+  const feitas = [...respostas].filter(t => t.value.trim()).length;
+  document.getElementById("barra").style.width = (100 * feitas / respostas.length) + "%";
+  document.getElementById("contador").textContent = `${feitas} de ${respostas.length} perguntas respondidas`;
+}
+campos.forEach(c => {
+  c.value = ler(c.dataset.chave);
+  c.addEventListener("input", () => { gravar(c.dataset.chave, c.value); atualizar(); });
+});
+atualizar();
+
+function textoRespostas() {
+  const v = id => document.getElementById(id).value.trim() || "(sem resposta)";
+  let t = "WebQuest Caçadores de Estrelas\nIntegrantes: " + v("integrantes") + "\n";
+  ESTACOES.forEach((e, i) => {
+    t += `\nEstação ${i + 1} – ${e.titulo}\n`;
+    e.perguntas.forEach((p, j) => { t += `${j + 1}. ${p}\n   ${v("r" + i + "_" + j)}\n`; });
+  });
+  t += "\nCuriosidades para o Cartão do Céu:\n" + v("curiosidades") + "\n";
+  return t;
+}
+const avisar = m => { const a = document.getElementById("aviso"); a.textContent = m; setTimeout(() => { if (a.textContent === m) a.textContent = ""; }, 4000); };
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+document.getElementById("imprimir").addEventListener("click", () => {
+  const v = id => esc(document.getElementById(id).value.trim() || "(sem resposta)");
+  let h = `<h1 style="font-size:18pt;margin:0">WebQuest Caçadores de Estrelas</h1><p><strong>Integrantes:</strong> ${v("integrantes")}</p>`;
+  ESTACOES.forEach((e, i) => {
+    h += `<div class="bloco"><h4>Estação ${i + 1} – ${e.titulo}</h4>`;
+    e.perguntas.forEach((p, j) => { h += `<p><strong>${j + 1}. ${p}</strong><br>${v("r" + i + "_" + j)}</p>`; });
+    h += `</div>`;
+  });
+  h += `<div class="bloco"><h4>Curiosidades para o Cartão do Céu</h4><p style="white-space:pre-line">${v("curiosidades")}</p></div>`;
+  document.getElementById("resumo").innerHTML = h;
+  window.print();
+});
+
+document.getElementById("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(textoRespostas()); avisar("Respostas copiadas!"); }
+  catch (e) { avisar("Não foi possível copiar. Use o botão de imprimir."); }
+});
+
+let confirmar = false;
+document.getElementById("limpar").addEventListener("click", ev => {
+  if (!confirmar) { confirmar = true; ev.target.textContent = "Clique de novo para apagar"; setTimeout(() => { confirmar = false; ev.target.textContent = "🧹 Apagar tudo (novo grupo)"; }, 4000); return; }
+  campos.forEach(c => { c.value = ""; gravar(c.dataset.chave, ""); });
+  confirmar = false; ev.target.textContent = "🧹 Apagar tudo (novo grupo)";
+  atualizar(); avisar("Tudo apagado. Pronto para um novo grupo.");
+});
+</script>
+</body>
+</html>
