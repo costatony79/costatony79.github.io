@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebQuest Detetives dos Gêneros</title>
+<meta name="description" content="WebQuest de Língua Portuguesa para o 5º ano sobre os gêneros estudados: poema, ciberpoema, cordel, mito e lenda. Estações de pesquisa, desafio de classificação e produção de uma estrofe de cordel.">
+<meta name="theme-color" content="#7a2e1d">
+<style>
+  :root {
+    --papel: #f7efe0; --papel2: #efe2c8; --tinta: #2b1d14; --suave: #6e5a48; --borda: #d9c6a5;
+    --vermelho: #b23a26; --vermelho2: #7a2e1d; --amarelo: #e8a33d; --verde: #2f7d5b; --azul: #2c5d8a;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--papel); scroll-behavior: smooth; }
+  body { margin: 0; color: var(--tinta); background: var(--papel); font: 17px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  a { color: var(--azul); }
+  .topo { text-align: center; padding: 26px 16px 18px; background: var(--vermelho2); color: #fff8ec; border-bottom: 6px solid var(--amarelo); }
+  .topo svg { width: 92px; height: 92px; }
+  h1 { margin: 4px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.9rem, 5vw, 2.9rem); letter-spacing: .01em; }
+  h1 span { color: var(--amarelo); }
+  .sub { margin: 4px 0 0; font-weight: 600; opacity: .9; }
+  nav.menu { position: sticky; top: 0; z-index: 5; background: rgba(247,239,224,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--borda); }
+  nav.menu ul { list-style: none; margin: 0 auto; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 1000px; }
+  nav.menu a { display: block; padding: 6px 14px; border-radius: 999px; text-decoration: none; color: var(--tinta); font-weight: 700; font-size: .95rem; background: var(--papel2); }
+  nav.menu a:hover, nav.menu a:focus-visible { background: var(--vermelho); color: #fff; outline: none; }
+  main { max-width: 900px; margin: 0 auto; padding: 8px 16px 40px; }
+  section { margin-top: 28px; scroll-margin-top: 64px; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; margin: 0 0 10px; color: var(--vermelho2); display: flex; align-items: center; gap: 10px; }
+  .num { display: inline-grid; place-items: center; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--vermelho); color: #fff; font: 800 1rem system-ui, sans-serif; }
+  .painel { background: #fffaf1; border: 1px solid var(--borda); border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 0 var(--borda); }
+  .painel p:first-child { margin-top: 0; } .painel p:last-child { margin-bottom: 0; }
+  ol.passos { margin: 0; padding-left: 1.3em; } ol.passos li { margin: 6px 0; }
+  label.campo { display: block; font-weight: 700; margin-bottom: 4px; }
+  input[type=text], textarea, select { width: 100%; font: inherit; color: var(--tinta); background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 9px 12px; }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 1px; }
+  .estacao { margin-top: 18px; }
+  .estacao header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .estacao h3 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; text-decoration: none; background: var(--vermelho); color: #fff; }
+  .btn.sec { background: var(--papel2); color: var(--tinta); }
+  .btn:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+  .fonte { font-size: .9rem; color: var(--suave); margin: 0 0 6px; }
+  .apostila { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #dcefe5; color: var(--verde); font-weight: 800; }
+  .q { margin-top: 12px; }
+  .q label { font-weight: 700; display: block; margin-bottom: 4px; }
+  .progresso { height: 10px; border-radius: 999px; background: var(--papel2); overflow: hidden; margin: 12px 0 4px; }
+  .progresso div { height: 100%; width: 0; background: linear-gradient(90deg, var(--amarelo), var(--vermelho)); transition: width .3s; }
+  .nota { font-size: .9rem; color: var(--suave); }
+  .trecho { margin-top: 14px; padding: 14px 16px; background: #fff; border: 1px dashed var(--borda); border-radius: 12px; }
+  .trecho blockquote { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; white-space: pre-line; }
+  .trecho .linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .trecho select { width: auto; min-width: 220px; }
+  .res { font-weight: 800; }
+  .res.ok { color: var(--verde); } .res.nao { color: var(--vermelho); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  th { color: var(--vermelho2); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .aviso { min-height: 1.4em; color: var(--verde); font-weight: 700; margin-top: 8px; }
+  .folheto { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+  .folheto svg { width: 100%; height: auto; }
+  .rodape { text-align: center; color: var(--suave); font-size: .9rem; padding: 10px 16px 24px; }
+  @media (max-width: 560px) { .folheto { grid-template-columns: 1fr; } .folheto svg { max-width: 150px; margin: 0 auto; } .trecho select { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .progresso div { transition: none; } }
+  .so-impressao { display: none; }
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    body > *:not(.so-impressao) { display: none !important; }
+    .so-impressao { display: block !important; }
+    #resumo h4 { margin: 10px 0 4px; }
+    #resumo p { margin: 2px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <svg viewBox="0 0 100 100" role="img" aria-label="Lupa sobre um livro aberto">
+    <path d="M10 70 Q30 62 50 70 Q70 62 90 70 L90 88 Q70 80 50 88 Q30 80 10 88Z" fill="#fff8ec"/>
+    <line x1="50" y1="70" x2="50" y2="88" stroke="#7a2e1d" stroke-width="2"/>
+    <circle cx="44" cy="36" r="20" fill="none" stroke="#e8a33d" stroke-width="7"/>
+    <line x1="58" y1="50" x2="74" y2="66" stroke="#e8a33d" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+  <h1>Detetives dos <span>Gêneros</span></h1>
+  <p class="sub">WebQuest de Língua Portuguesa · Poema, ciberpoema, cordel, mito e lenda · 5º ano</p>
+</div>
+
+<nav class="menu" aria-label="Partes da WebQuest">
+  <ul>
+    <li><a href="#introducao">Introdução</a></li>
+    <li><a href="#tarefa">Tarefa</a></li>
+    <li><a href="#processo">Processo</a></li>
+    <li><a href="#desafio">Desafio</a></li>
+    <li><a href="#produto">Varal de cordel</a></li>
+    <li><a href="#avaliacao">Avaliação</a></li>
+    <li><a href="#conclusao">Conclusão</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section id="introducao">
+    <h2>📖 Introdução</h2>
+    <div class="painel">
+      <p>Neste ano, vocês leram textos de muitos jeitos: poemas com rimas, poemas que se mexem na tela, folhetos de cordel pendurados em barbantes, mitos que explicam a origem do mundo e lendas contadas de geração em geração.</p>
+      <p>Cada um desses textos é de um <strong>gênero</strong> diferente. Agora vocês são detetives: vão investigar as pistas de cada gênero para reconhecê-los em qualquer lugar.</p>
+    </div>
+  </section>
+
+  <section id="tarefa">
+    <h2>🎯 Tarefa</h2>
+    <div class="painel">
+      <p>Em grupo, vocês vão:</p>
+      <ol class="passos">
+        <li>pesquisar nas <strong>quatro estações</strong> e responder às perguntas nesta página;</li>
+        <li>resolver o <strong>Desafio dos detetives</strong>, descobrindo o gênero de cada trecho;</li>
+        <li>escrever uma <strong>estrofe de cordel</strong> sobre o 5º ano para o varal da turma.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="processo">
+    <h2>🧭 Processo</h2>
+    <div class="painel">
+      <ol class="passos">
+        <li>Escrevam o nome dos integrantes do grupo.</li>
+        <li>Em cada estação, leiam as perguntas <strong>antes</strong> de abrir o site.</li>
+        <li>Cliquem em <strong>Abrir o site</strong>. Ele abre em outra aba; para voltar, cliquem na aba da WebQuest.</li>
+        <li>Procurem as respostas e escrevam com as palavras do grupo.</li>
+        <li>Usem só os sites indicados e a apostila.</li>
+      </ol>
+      <div style="margin-top:16px">
+        <label class="campo" for="integrantes">Integrantes do grupo</label>
+        <input type="text" id="integrantes" data-chave="integrantes" placeholder="Ex.: Ana, Bruno, Carla e Davi" autocomplete="off">
+      </div>
+      <div class="progresso" aria-hidden="true"><div id="barra"></div></div>
+      <p class="nota" id="contador">0 de 0 perguntas respondidas</p>
+    </div>
+    <div id="estacoes"></div>
+  </section>
+
+  <section id="desafio">
+    <h2>🔍 Desafio dos detetives</h2>
+    <div class="painel">
+      <p>Leiam cada trecho, escolham o gênero e cliquem em <strong>Conferir</strong>. Os trechos foram escritos especialmente para esta WebQuest.</p>
+      <div id="trechos"></div>
+      <p class="nota" id="placar" style="margin-top:12px"></p>
+    </div>
+  </section>
+
+  <section id="produto">
+    <h2>🧵 Produto final: o varal de cordel</h2>
+    <div class="painel folheto">
+      <svg viewBox="0 0 150 130" role="img" aria-label="Folhetos de cordel pendurados em um barbante">
+        <path d="M2 18 Q75 34 148 18" fill="none" stroke="#6e5a48" stroke-width="2"/>
+        <g stroke="#2b1d14" stroke-width="1.5">
+          <rect x="14" y="22" width="52" height="72" fill="#efe2c8"/><rect x="84" y="24" width="52" height="72" fill="#f3d9a4"/>
+        </g>
+        <path d="M22 80 L32 56 L42 70 L48 62 L58 80Z" fill="#2b1d14"/>
+        <circle cx="110" cy="52" r="12" fill="#2b1d14"/><path d="M94 86 Q110 64 126 86Z" fill="#2b1d14"/>
+        <path d="M36 22 l4 -6 M106 24 l4 -6" stroke="#b23a26" stroke-width="3"/>
+      </svg>
+      <div>
+        <p>O grupo vai escrever <strong>uma sextilha</strong> (estrofe de seis versos) no estilo do cordel sobre o 5º ano. Na sextilha do cordel, rimam o 2º, o 4º e o 6º versos.</p>
+        <p>Depois, vão passar a limpo em uma folha dobrada como folheto, fazer uma capa imitando uma xilogravura (desenho só em preto) e pendurar no varal da sala.</p>
+      </div>
+    </div>
+    <div class="painel" style="margin-top:12px">
+      <label class="campo" for="sextilha">Rascunho da sextilha do grupo</label>
+      <textarea id="sextilha" data-chave="sextilha" rows="7" placeholder="1º verso&#10;2º verso (rima A)&#10;3º verso&#10;4º verso (rima A)&#10;5º verso&#10;6º verso (rima A)"></textarea>
+    </div>
+  </section>
+
+  <section id="avaliacao">
+    <h2>✅ Avaliação</h2>
+    <div class="painel">
+      <table>
+        <thead><tr><th>O grupo…</th><th>Para conseguir</th></tr></thead>
+        <tbody>
+          <tr><td>respondeu às perguntas das quatro estações</td><td>todas as respostas preenchidas</td></tr>
+          <tr><td>escreveu com as próprias palavras</td><td>não copiou frases inteiras do site</td></tr>
+          <tr><td>acertou o Desafio dos detetives</td><td>pelo menos 5 dos 6 trechos</td></tr>
+          <tr><td>escreveu a sextilha de cordel</td><td>seis versos, com o 2º, o 4º e o 6º rimando</td></tr>
+          <tr><td>trabalhou em equipe</td><td>todos ajudaram a ler, escrever e desenhar</td></tr>
+        </tbody>
+      </table>
+      <div class="acoes">
+        <button type="button" class="btn" id="imprimir">🖨️ Imprimir ou salvar as respostas</button>
+        <button type="button" class="btn sec" id="copiar">📋 Copiar as respostas</button>
+        <button type="button" class="btn sec" id="limpar">🧹 Apagar tudo (novo grupo)</button>
+      </div>
+      <p class="aviso" id="aviso" role="status"></p>
+    </div>
+  </section>
+
+  <section id="conclusao">
+    <h2>🏁 Conclusão</h2>
+    <div class="painel">
+      <p>Muito bem, detetives! Agora vocês sabem que cada gênero tem as suas pistas: os versos e as rimas do poema, o movimento do ciberpoema, os folhetos e as sextilhas do cordel, as origens explicadas pelos mitos e os mistérios das lendas.</p>
+      <p>Quando encontrarem um texto novo, perguntem: quem escreveu, para quem, para quê e como ele está organizado? As respostas contam qual é o gênero.</p>
+    </div>
+  </section>
+</main>
+
+<p class="rodape">WebQuest feita por Prof. Tony Costa · E. M. Juslany de Souza Flores · <a href="https://costatony79.github.io/">outros apps</a></p>
+
+<div class="so-impressao" id="resumo"></div>
+
+<script>
+const ESTACOES = [
+  { titulo: "Poema", fonte: "Toda Matéria – O que é um poema",
+    url: "https://www.todamateria.com.br/o-que-e-um-poema/",
+    perguntas: ["O que é um poema?",
+      "O que é um verso? E o que é uma estrofe?",
+      "O que é rima?",
+      "O texto diz que “todo poema tem poesia, mas nem toda a poesia tem poema”. Expliquem com as palavras do grupo a diferença entre poema e poesia."] },
+  { titulo: "Ciberpoema", fonte: "Auditório Ibirapuera – O que é ciberpoema?",
+    url: "https://www.auditorioibirapuera.com.br/o-que-e-ciberpoema/",
+    perguntas: ["O que é um ciberpoema?",
+      "Citem dois recursos que um ciberpoema pode usar e que um poema impresso não pode.",
+      "Onde os ciberpoemas são publicados? E os poemas impressos?",
+      "Quem criou o projeto Ciberpoesia, no ano 2000?"] },
+  { titulo: "Literatura de cordel", fonte: "Educa Mais Brasil – Literatura de cordel",
+    url: "https://www.educamaisbrasil.com.br/enem/lingua-portuguesa/literatura-de-cordel",
+    perguntas: ["De onde vem o nome “cordel”?",
+      "Em quais regiões do Brasil o cordel é mais conhecido?",
+      "Como se chamam as gravuras que ilustram os folhetos?",
+      "Quantos versos tem uma sextilha? E uma décima?",
+      "Citem o nome de um autor de cordel."] },
+  { titulo: "Mito e lenda", fonte: "Apostila de Língua Portuguesa – unidade “A fantasia pede passagem”",
+    url: null,
+    perguntas: ["O que é um mito? Deem o exemplo estudado na apostila.",
+      "O que é uma lenda? Deem um exemplo estudado na apostila.",
+      "Qual é a principal diferença entre um mito e uma lenda?",
+      "Quais são as quatro partes de uma narrativa?"] }
+];
+
+const TRECHOS = [
+  { texto: "A chuva bate na janela,\nfaz barulho de tambor.\nO quintal vira aquarela\ne o jardim se enche de cor.", certo: "Poema",
+    dica: "Versos, uma estrofe de quatro versos (quadra) e rimas: janela/aquarela, tambor/cor." },
+  { texto: "Vou contar para vocês\numa história de verdade\nde um menino lá do sertão\nque sonhava com a cidade.\nCom um caderno e um lápis\nfoi atrás da felicidade.", certo: "Cordel",
+    dica: "É uma sextilha, e o 2º, o 4º e o 6º versos rimam (verdade/cidade/felicidade), como nos folhetos de cordel." },
+  { texto: "No começo de tudo, não havia rios. O Grande Espírito chorou de saudade das estrelas, e suas lágrimas correram pela terra, formando os primeiros rios do mundo.", certo: "Mito",
+    dica: "Explica a origem de algo da natureza (os rios) e tem um ser sobrenatural." },
+  { texto: "Os moradores da vila contam que, nas noites de vento, um menino de uma perna só e gorro vermelho aparece no meio de um redemoinho para esconder as coisas das pessoas.", certo: "Lenda",
+    dica: "É uma história popular, contada pelos moradores de um lugar, que mistura o dia a dia com fantasia (é o saci)." },
+  { texto: "Na tela, as palavras do poema caem como gotas de chuva. Quando o leitor clica em uma delas, ela vira uma estrela e faz um som de sino.", certo: "Ciberpoema",
+    dica: "Só existe no meio digital: tem movimento, som e interação com o leitor." },
+  { texto: "cordel (cor.del) substantivo masculino. 1. Corda fina; barbante. 2. Folheto de poesia popular vendido pendurado em barbantes.", certo: "Verbete de dicionário",
+    dica: "Palavra-entrada, separação silábica, classe gramatical e significados numerados: é um verbete." }
+];
+const OPCOES = ["Poema", "Ciberpoema", "Cordel", "Mito", "Lenda", "Verbete de dicionário"];
+
+const PREFIXO = "webquest-generos:";
+const ler = k => { try { return localStorage.getItem(PREFIXO + k) || ""; } catch (e) { return ""; } };
+const gravar = (k, v) => { try { localStorage.setItem(PREFIXO + k, v); } catch (e) {} };
+
+const caixa = document.getElementById("estacoes");
+ESTACOES.forEach((e, i) => {
+  const art = document.createElement("article");
+  art.className = "painel estacao";
+  const botao = e.url
+    ? `<a class="btn" href="${e.url}" target="_blank" rel="noopener">🔗 Abrir o site</a>`
+    : `<span class="apostila">📘 Use a apostila</span>`;
+  art.innerHTML = `
+    <header><h3><span class="num">${i + 1}</span>${e.titulo}</h3>${botao}</header>
+    <p class="fonte">Fonte: ${e.fonte}</p>
+    ${e.perguntas.map((p, j) => `
+      <div class="q">
+        <label for="r${i}_${j}">${j + 1}. ${p}</label>
+        <textarea id="r${i}_${j}" data-chave="r${i}_${j}" data-resposta></textarea>
+      </div>`).join("")}`;
+  caixa.appendChild(art);
+});
+
+const caixaT = document.getElementById("trechos");
+TRECHOS.forEach((t, i) => {
+  const d = document.createElement("div");
+  d.className = "trecho";
+  d.innerHTML = `
+    <p style="margin:0 0 6px;font-weight:800">Trecho ${i + 1}</p>
+    <blockquote>${t.texto}</blockquote>
+    <div class="linha">
+      <label class="nota" for="g${i}">Gênero:</label>
+      <select id="g${i}" data-chave="g${i}">
+        <option value="">Escolha…</option>
+        ${OPCOES.map(o => `<option>${o}</option>`).join("")}
+      </select>
+      <button type="button" class="btn sec" data-conferir="${i}">Conferir</button>
+      <span class="res" id="res${i}" role="status"></span>
+    </div>
+    <p class="nota" id="dica${i}" hidden></p>`;
+  caixaT.appendChild(d);
+});
+
+function conferir(i) {
+  const v = document.getElementById("g" + i).value;
+  const r = document.getElementById("res" + i), dc = document.getElementById("dica" + i);
+  if (!v) { r.textContent = "Escolham um gênero."; r.className = "res nao"; dc.hidden = true; return; }
+  const ok = v === TRECHOS[i].certo;
+  r.textContent = ok ? "✔ Isso mesmo!" : "✘ Ainda não. Leiam de novo e procurem as pistas.";
+  r.className = "res " + (ok ? "ok" : "nao");
+  dc.hidden = !ok; dc.textContent = ok ? "Pista: " + TRECHOS[i].dica : "";
+  placar();
+}
+function placar() {
+  const acertos = TRECHOS.filter((t, i) => document.getElementById("g" + i).value === t.certo).length;
+  document.getElementById("placar").textContent = `Acertos conferidos: ${acertos} de ${TRECHOS.length}`;
+}
+document.querySelectorAll("[data-conferir]").forEach(b => b.addEventListener("click", () => conferir(+b.dataset.conferir)));
+
+const campos = document.querySelectorAll("[data-chave]");
+const respostas = document.querySelectorAll("[data-resposta]");
+function atualizar() {
+  const feitas = [...respostas].filter(t => t.value.trim()).length;
+  document.getElementById("barra").style.width = (100 * feitas / respostas.length) + "%";
+  document.getElementById("contador").textContent = `${feitas} de ${respostas.length} perguntas respondidas`;
+}
+campos.forEach(c => {
+  c.value = ler(c.dataset.chave);
+  const ev = c.tagName === "SELECT" ? "change" : "input";
+  c.addEventListener(ev, () => { gravar(c.dataset.chave, c.value); atualizar(); });
+});
+TRECHOS.forEach((t, i) => { if (document.getElementById("g" + i).value) conferir(i); });
+atualizar(); placar();
+
+const val = id => document.getElementById(id).value.trim() || "(sem resposta)";
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function textoRespostas() {
+  let t = "WebQuest Detetives dos Gêneros\nIntegrantes: " + val("integrantes") + "\n";
+  ESTACOES.forEach((e, i) => {
+    t += `\nEstação ${i + 1} – ${e.titulo}\n`;
+    e.perguntas.forEach((p, j) => { t += `${j + 1}. ${p}\n   ${val("r" + i + "_" + j)}\n`; });
+  });
+  t += "\nDesafio dos detetives\n";
+  TRECHOS.forEach((x, i) => { t += `Trecho ${i + 1}: ${val("g" + i)}\n`; });
+  t += "\nSextilha do grupo:\n" + val("sextilha") + "\n";
+  return t;
+}
+const avisar = m => { const a = document.getElementById("aviso"); a.textContent = m; setTimeout(() => { if (a.textContent === m) a.textContent = ""; }, 4000); };
+
+document.getElementById("imprimir").addEventListener("click", () => {
+  const v = id => esc(val(id));
+  let h = `<h1 style="font-size:18pt;margin:0">WebQuest Detetives dos Gêneros</h1><p><strong>Integrantes:</strong> ${v("integrantes")}</p>`;
+  ESTACOES.forEach((e, i) => {
+    h += `<h4>Estação ${i + 1} – ${e.titulo}</h4>`;
+    e.perguntas.forEach((p, j) => { h += `<p><strong>${j + 1}. ${p}</strong><br>${v("r" + i + "_" + j)}</p>`; });
+  });
+  h += `<h4>Desafio dos detetives</h4>` + TRECHOS.map((x, i) => `<p>Trecho ${i + 1}: ${v("g" + i)}</p>`).join("");
+  h += `<h4>Sextilha do grupo</h4><p style="white-space:pre-line">${v("sextilha")}</p>`;
+  document.getElementById("resumo").innerHTML = h;
+  window.print();
+});
+document.getElementById("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(textoRespostas()); avisar("Respostas copiadas!"); }
+  catch (e) { avisar("Não foi possível copiar. Use o botão de imprimir."); }
+});
+let confirmar = false;
+document.getElementById("limpar").addEventListener("click", ev => {
+  const b = ev.currentTarget;
+  if (!confirmar) { confirmar = true; b.textContent = "Clique de novo para apagar"; setTimeout(() => { confirmar = false; b.textContent = "🧹 Apagar tudo (novo grupo)"; }, 4000); return; }
+  campos.forEach(c => { c.value = ""; gravar(c.dataset.chave, ""); });
+  TRECHOS.forEach((t, i) => { document.getElementById("res" + i).textContent = ""; document.getElementById("dica" + i).hidden = true; });
+  confirmar = false; b.textContent = "🧹 Apagar tudo (novo grupo)";
+  atualizar(); placar(); avisar("Tudo apagado. Pronto para um novo grupo.");
+});
+</script>
+</body>
+</html>

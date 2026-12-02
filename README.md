@@ -15,6 +15,7 @@ Endereço: https://costatony79.github.io/
 | Futebol de Botão | https://costatony79.github.io/futebol-de-botao/ |
 | Roleta do Stop | https://costatony79.github.io/roleta-do-stop/ |
 | WebQuest Caçadores de Estrelas | https://costatony79.github.io/webquest-constelacoes/ (nesta pasta, `webquest-constelacoes/`) |
+| WebQuest Detetives dos Gêneros | https://costatony79.github.io/webquest-generos/ (nesta pasta, `webquest-generos/`) |
 | GrimórioFC | https://grimoriofc.online |
 | Urna Eletrônica | https://github.com/costatony79/urnaeletronica (roda no computador, com Node.js) |
 
@@ -31,3 +32,4 @@ Endereço: https://costatony79.github.io/
 - `img/`: logo e fotos de tela dos apps.
 - `ritmo-leitura/`: o app Ritmo de Leitura.
 - `webquest-constelacoes/`: a WebQuest Caçadores de Estrelas (Ciências, 5º ano).
+- `webquest-generos/`: a WebQuest Detetives dos Gêneros (Língua Portuguesa, 5º ano).
