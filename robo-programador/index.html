@@ -139,7 +139,7 @@
         <b>3F</b><span>repete: o mesmo que F;F;F</span>
         <b>;</b><span>separa um comando do outro: F;F;D;P;S</span>
       </div>
-      <textarea id="codigo" spellcheck="false" autocomplete="off" aria-label="Comandos do robô" placeholder="F;F;D;P;F;S;"></textarea>
+      <textarea id="codigo" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="characters" inputmode="none" aria-label="Comandos do robô" placeholder="F;F;D;P;F;S;"></textarea>
       <div class="teclado" aria-label="Teclado de comandos">
         <button type="button" class="cmd" data-t="F">F</button>
         <button type="button" class="cmd" data-t="D">D</button>
@@ -551,6 +551,11 @@
     nivel = b.dataset.nivel; guardar("nivel", nivel); seguidos = 0; atualizarPlacar(); iniciar();
   }));
 
+  // Em tablet e celular, só o teclado do jogo: a caixa de texto não abre o teclado do aparelho
+  // (inputmode="none"; e somente leitura em telas de toque, por garantia). No computador, o teclado físico continua valendo.
+  if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) {
+    $("codigo").readOnly = true;
+  }
   document.querySelectorAll(".modos button").forEach((b) => b.addEventListener("click", () => trocarModo(b.dataset.modo)));
   $("comecar-desafio").addEventListener("click", () => { $("tela-inicio").hidden = true; $("codigo").focus(); });
   $("proximo-desafio").addEventListener("click", () => { iniciar(); $("codigo").focus(); });
