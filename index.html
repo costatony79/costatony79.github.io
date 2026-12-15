@@ -20,6 +20,8 @@
   .card-app:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important; }
   .card-app .foto { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid rgba(0, 0, 0, .08); }
   .card-app .capa { aspect-ratio: 16 / 10; display: grid; place-items: center; color: #fff; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+  .formacao-painel .card { color: #212529; }
+  [hidden] { display: none !important; }
   .capa-grimorio { background: radial-gradient(circle at 30% 30%, #6f42c1, #3d1f75); }
   .capa-grimorio span { font-size: 2rem; font-weight: 700; letter-spacing: .02em; }
   .capa-grimorio small { display: block; text-align: center; font-size: .9rem; opacity: .85; }
@@ -57,7 +59,53 @@
         <div class="d-flex flex-wrap gap-2">
           <a href="#apps" class="btn btn-light">Ver os aplicativos</a>
           <a href="http://lattes.cnpq.br/6038817965355800" class="btn btn-outline-light">Currículo Lattes</a>
+          <button type="button" id="botao-formacao" class="btn btn-outline-light" aria-expanded="false" aria-controls="formacao">Ver formação ▾</button>
         </div>
+        <section id="formacao" class="formacao-painel mt-4" hidden aria-labelledby="titulo-formacao">
+          <h2 id="titulo-formacao" class="h4 mb-3">Formação</h2>
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <span class="badge bg-success mb-2">Concluído em 2026</span>
+                <h3 class="h5 card-title">Mestrado</h3>
+                <ul class="list-unstyled mb-3">
+                  <li><strong>Mestrado Profissional em Ensino de Geografia em Rede (PROFGEO)</strong><br><span class="text-muted">Universidade Estadual de Roraima (UERR)</span></li>
+                </ul>
+                <div class="small text-muted text-uppercase fw-bold" style="letter-spacing:.03em">Dissertação</div>
+                <p class="mb-0 fst-italic">O uso de RPG no Ensino de Geografia de Roraima</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <span class="badge bg-primary mb-2">2 cursos</span>
+                <h3 class="h5 card-title">Especializações</h3>
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                  <li><strong>Tecnologias em Educação</strong><br><span class="text-muted">Pontifícia Universidade Católica do Rio de Janeiro (PUC-Rio)</span></li>
+                  <li><strong>Docência para a Educação Profissional e Tecnológica</strong><br><span class="text-muted">Instituto Federal de Roraima (IFRR)</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <span class="badge bg-info text-dark mb-2">5 áreas</span>
+                <h3 class="h5 card-title">Licenciaturas</h3>
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                  <li><strong>Informática</strong><br><span class="text-muted">Universidade Federal de Roraima (UFRR)</span></li>
+                  <li><strong>Computação</strong><br><span class="text-muted">Centro Universitário Claretiano</span></li>
+                  <li><strong>Geografia</strong><br><span class="text-muted">Universidade Estadual de Roraima (UERR)</span></li>
+                  <li><strong>Pedagogia</strong><br><span class="text-muted">Universidade Federal de Roraima (UFRR)</span></li>
+                  <li><strong>História</strong><br><span class="text-muted">Centro Universitário Leonardo da Vinci (Uniasselvi)</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        </section>
       </div>
     </div>
   </div>
@@ -282,53 +330,6 @@
     </div>
   </section>
 
-  <section id="formacao" class="mt-5">
-    <h2 class="h3 mb-1">Formação</h2>
-    <p class="text-muted mb-4">Mais de duas décadas de docência na Educação Básica, nas redes estadual de Roraima e municipal de Boa Vista.</p>
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="card h-100 shadow-sm">
-          <div class="card-body">
-            <span class="badge bg-success mb-2">Concluído em 2026</span>
-            <h3 class="h5 card-title">Mestrado</h3>
-            <ul class="list-unstyled mb-3">
-              <li><strong>Mestrado Profissional em Ensino de Geografia em Rede (PROFGEO)</strong><br><span class="text-muted">Universidade Estadual de Roraima (UERR)</span></li>
-            </ul>
-            <div class="small text-muted text-uppercase fw-bold" style="letter-spacing:.03em">Dissertação</div>
-            <p class="mb-0 fst-italic">O uso de RPG no Ensino de Geografia de Roraima</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card h-100 shadow-sm">
-          <div class="card-body">
-            <span class="badge bg-primary mb-2">2 cursos</span>
-            <h3 class="h5 card-title">Especializações</h3>
-            <ul class="list-unstyled d-grid gap-2 mb-0">
-              <li><strong>Tecnologias em Educação</strong><br><span class="text-muted">Pontifícia Universidade Católica do Rio de Janeiro (PUC-Rio)</span></li>
-              <li><strong>Docência para a Educação Profissional e Tecnológica</strong><br><span class="text-muted">Instituto Federal de Roraima (IFRR)</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card h-100 shadow-sm">
-          <div class="card-body">
-            <span class="badge bg-info text-dark mb-2">5 áreas</span>
-            <h3 class="h5 card-title">Licenciaturas</h3>
-            <ul class="list-unstyled d-grid gap-2 mb-0">
-              <li><strong>Informática</strong><br><span class="text-muted">Universidade Federal de Roraima (UFRR)</span></li>
-              <li><strong>Computação</strong><br><span class="text-muted">Centro Universitário Claretiano</span></li>
-              <li><strong>Geografia</strong><br><span class="text-muted">Universidade Estadual de Roraima (UERR)</span></li>
-              <li><strong>Pedagogia</strong><br><span class="text-muted">Universidade Federal de Roraima (UFRR)</span></li>
-              <li><strong>História</strong><br><span class="text-muted">Centro Universitário Leonardo da Vinci (Uniasselvi)</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="contato" class="mt-5">
     <div class="card shadow-sm">
       <div class="card-body p-4 d-md-flex align-items-center justify-content-between gap-4">
@@ -386,6 +387,27 @@
     if (botoes.some(function (b) { return b.getAttribute("data-aba") === inicial; })) {
       document.getElementById("apps").scrollIntoView();
     }
+  })();
+
+  // Formação: fica escondida e aparece abaixo da apresentação pelo botão ao lado do Currículo Lattes.
+  (function () {
+    var botao = document.getElementById("botao-formacao");
+    var painel = document.getElementById("formacao");
+    function mostrar(aberto) {
+      painel.hidden = !aberto;
+      botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+      botao.textContent = aberto ? "Ocultar formação ▴" : "Ver formação ▾";
+    }
+    botao.addEventListener("click", function () { mostrar(painel.hidden); });
+    // O link "Formação" do menu também abre o painel.
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="#formacao"]'), function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        mostrar(true);
+        painel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    if (location.hash === "#formacao") { mostrar(true); painel.scrollIntoView(); }
   })();
 </script>
 
