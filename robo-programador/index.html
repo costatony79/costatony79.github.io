@@ -43,8 +43,8 @@
   .celula { position: relative; background: var(--chao); outline: 1px solid rgba(20,33,61,.12); }
   .celula.alt { background: var(--chao2); }
   .celula.parede { background: var(--parede); background-image: linear-gradient(135deg, rgba(255,255,255,.08) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.08) 75%, transparent 75%); background-size: 18px 18px; }
-  .celula.destino::after { content: ""; position: absolute; inset: 10%; border: 4px dashed var(--destino); border-radius: 10px; background: rgba(47,191,113,.16); }
-  .celula.inicio::before { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: rgba(110,168,255,.25); }
+  .celula.destino::after { content: ""; position: absolute; top: 10%; right: 10%; bottom: 10%; left: 10%; border: 4px dashed var(--destino); border-radius: 10px; background: rgba(47,191,113,.16); }
+  .celula.inicio::before { content: ""; position: absolute; top: 30%; right: 30%; bottom: 30%; left: 30%; border-radius: 50%; background: rgba(110,168,255,.25); }
   .peca { position: absolute; transition: left .32s ease-in-out, top .32s ease-in-out, transform .32s ease-in-out; pointer-events: none; }
   .robo svg, .caixa svg, .bandeira svg { width: 100%; height: 100%; display: block; }
   .caixa { transition: left .32s ease-in-out, top .32s ease-in-out, transform .25s; }
@@ -61,7 +61,7 @@
   body.desafio #reiniciar, body.desafio #novo { display: none; }
 
   /* Telas do modo desafio */
-  .tela { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(10,18,38,.72); }
+  .tela { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(10,18,38,.72); }
   .tela[hidden] { display: none; }
   .tela .caixa-tela { width: min(560px, 100%); background: var(--fundo2); border: 1px solid var(--borda); border-radius: 22px; padding: 26px 26px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   .tela h2 { margin: 6px 0 4px; font-size: clamp(1.7rem, 4vw, 2.4rem); }
@@ -324,6 +324,24 @@
     return null;
   }
 
+  // ---------- tamanho da malha ----------
+  // A malha fica quadrada e do maior tamanho que cabe na sua área, sem cortar a última linha.
+  // (Calculado aqui para funcionar também em navegadores mais antigos.)
+  function ajustarMalha() {
+    const area = document.querySelector(".tabuleiro-area"), t = $("tabuleiro");
+    if (!area || !t) return;
+    const cs = getComputedStyle(area);
+    const larg = area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let alt;
+    if (matchMedia("(max-width: 860px)").matches) alt = window.innerHeight * 0.48;   // celular: malha em cima, painel embaixo
+    else alt = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const lado = Math.max(120, Math.floor(Math.min(larg, alt)));
+    t.style.width = t.style.height = lado + "px";
+  }
+  window.addEventListener("resize", ajustarMalha);
+  window.addEventListener("orientationchange", ajustarMalha);
+  if (window.ResizeObserver) new ResizeObserver(ajustarMalha).observe(document.querySelector(".tabuleiro-area"));
+
   // ---------- desenho ----------
   const SVG_SETA = `<svg viewBox="0 0 40 40" aria-hidden="true">
     <circle cx="20" cy="20" r="18" fill="#ffc93c" stroke="#2b3a5c" stroke-width="3"/>
@@ -369,6 +387,8 @@
     const t = $("tabuleiro"), n = desafio.n;
     t.innerHTML = "";
     t.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    t.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+    ajustarMalha();
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const c = document.createElement("div");
       c.className = "celula" + ((x + y) % 2 ? " alt" : "");
