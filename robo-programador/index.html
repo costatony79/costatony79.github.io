@@ -50,6 +50,27 @@
   .caixa { transition: left .32s ease-in-out, top .32s ease-in-out, transform .25s; }
   .caixa.carregada { transform: scale(.55) translateY(-10%); z-index: 3; }
   .robo { z-index: 2; }
+  /* O robô fica sempre em pé; só a seta da cabeça gira para mostrar a direção */
+  .seta { position: absolute; left: 50%; top: -6%; width: 40%; aspect-ratio: 1; margin-left: -20%; transition: transform .32s ease-in-out; z-index: 4; }
+  .seta svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+  .modos { display: inline-flex; gap: 6px; background: rgba(0,0,0,.25); padding: 4px; border-radius: 14px; }
+  .modos button { padding: 7px 14px; background: transparent; color: var(--suave); }
+  .modos button[aria-pressed="true"] { background: var(--menta); color: #04281a; }
+  body.desafio #reiniciar, body.desafio #novo { display: none; }
+
+  /* Telas do modo desafio */
+  .tela { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(10,18,38,.72); }
+  .tela[hidden] { display: none; }
+  .tela .caixa-tela { width: min(560px, 100%); background: var(--fundo2); border: 1px solid var(--borda); border-radius: 22px; padding: 26px 26px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .tela h2 { margin: 6px 0 4px; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+  .tela p { margin: 6px 0; color: var(--suave); font-size: 1.1rem; }
+  .tela .grande { color: var(--texto); font-weight: 800; }
+  .robo-grande { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+  .robo-grande .seta { top: -14%; }
+  .robo-grande .robo-svg { width: 100%; height: 100%; animation: flutuar 1.6s ease-in-out infinite alternate; }
+  @keyframes flutuar { to { transform: translateY(-6px); } }
+  .tela .botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+  .solucao { font: 700 1.2rem ui-monospace, Consolas, monospace; color: var(--sol); background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 12px; margin: 8px 0 0; word-break: break-all; }
   .robo.batida { animation: batida .4s; }
   @keyframes batida { 25% { filter: drop-shadow(0 0 8px var(--coral)); } 50% { translate: 4% 0; } 75% { translate: -4% 0; } }
   .festa { animation: festa .6s ease-in-out 3; }
@@ -81,13 +102,17 @@
   .velocidade input { flex: 1; accent-color: var(--sol); }
   .rodape { text-align: center; color: var(--suave); font-size: .85rem; margin-top: 18px; }
   .rodape a { color: var(--suave); }
-  @media (prefers-reduced-motion: reduce) { .peca { transition: none; } .robo.batida, .festa { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .peca, .seta { transition: none; } .robo-grande .robo-svg { animation: none; } .robo.batida, .festa { animation: none; } }
 </style>
 </head>
 <body>
 <div class="pagina">
   <header>
     <h1>Robô <span>Programador</span></h1>
+    <div class="modos" role="group" aria-label="Modo de jogo">
+      <button type="button" data-modo="treino" aria-pressed="true">Treino</button>
+      <button type="button" data-modo="desafio" aria-pressed="false">Desafio</button>
+    </div>
     <div class="niveis" role="group" aria-label="Nível">
       <button type="button" data-nivel="facil" aria-pressed="true">Fácil</button>
       <button type="button" data-nivel="medio" aria-pressed="false">Médio</button>
@@ -110,20 +135,21 @@
         <b>D</b><span>vira para a direita</span>
         <b>E</b><span>vira para a esquerda</span>
         <b>P</b><span>pega a caixa (ou solta, se já estiver com ela)</span>
-        <b>3F</b><span>repete: o mesmo que FFF</span>
+        <b>3F</b><span>repete: o mesmo que F;F;F</span>
+        <b>;</b><span>separa um comando do outro: F;F;D;P</span>
       </div>
-      <textarea id="codigo" spellcheck="false" autocomplete="off" aria-label="Comandos do robô" placeholder="FFDFP…"></textarea>
+      <textarea id="codigo" spellcheck="false" autocomplete="off" aria-label="Comandos do robô" placeholder="F;F;D;P;"></textarea>
       <div class="teclado" aria-label="Teclado de comandos">
         <button type="button" class="cmd" data-t="F">F</button>
         <button type="button" class="cmd" data-t="D">D</button>
         <button type="button" class="cmd" data-t="E">E</button>
         <button type="button" class="cmd" data-t="P">P</button>
+        <button type="button" data-t=";">;</button>
         <button type="button" data-t="2">2</button>
         <button type="button" data-t="3">3</button>
         <button type="button" data-t="4">4</button>
         <button type="button" data-t="5">5</button>
         <button type="button" data-t="6">6</button>
-        <button type="button" data-t="7">7</button>
         <button type="button" id="apagar" aria-label="Apagar o último">⌫</button>
         <button type="button" id="limpar">Limpar</button>
       </div>
@@ -137,6 +163,30 @@
       <div class="mensagem" id="mensagem" role="status"></div>
     </section>
   </div>
+  <div class="tela" id="tela-inicio" hidden role="dialog" aria-modal="true" aria-labelledby="inicio-titulo">
+    <div class="caixa-tela">
+      <div class="robo-grande" id="robo-grande"></div>
+      <h2 id="inicio-titulo">Modo desafio</h2>
+      <p class="grande">Você só tem <b>uma chance</b> em cada desafio.</p>
+      <p>Pense bem, escreva todos os comandos e aperte IR! uma única vez.</p>
+      <div class="botoes"><button type="button" class="ir" id="comecar-desafio">Começar</button></div>
+    </div>
+  </div>
+
+  <div class="tela" id="tela-resultado" hidden role="dialog" aria-modal="true" aria-labelledby="resultado-titulo">
+    <div class="caixa-tela">
+      <div class="robo-grande" id="robo-resultado"></div>
+      <h2 id="resultado-titulo"></h2>
+      <p class="grande" id="resultado-texto"></p>
+      <p id="resultado-placar"></p>
+      <div id="resultado-solucao" hidden><p>Uma solução possível:</p><div class="solucao" id="solucao"></div></div>
+      <div class="botoes">
+        <button type="button" class="ir" id="proximo-desafio">Próximo desafio</button>
+        <button type="button" id="ver-malha">Ver a malha</button>
+      </div>
+    </div>
+  </div>
+
   <p class="rodape">Feito por Tony Costa · <a href="https://costatony79.github.io/">outros apps</a></p>
 </div>
 
@@ -153,6 +203,8 @@
   const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
   const NOME_DIR = ["para cima", "para a direita", "para baixo", "para a esquerda"];
 
+  function roboGrande(el, direcao) { el.innerHTML = SVG_ROBO_GRANDE() + `<div class="seta" style="transform:rotate(${direcao * 90}deg)">${SVG_SETA}</div>`; }
+  function SVG_ROBO_GRANDE() { return SVG_ROBO; }
   const ler = (k, p) => { try { const v = localStorage.getItem("robo." + k); return v === null ? p : JSON.parse(v); } catch (e) { return p; } };
   const guardar = (k, v) => { try { localStorage.setItem("robo." + k, JSON.stringify(v)); } catch (e) {} };
 
@@ -161,6 +213,8 @@
   let desafio = null;           // { n, paredes:Set, robo:{x,y,d}, caixa:{x,y}, destino:{x,y}, minimo }
   let estado = null;            // posição atual durante a execução
   let rodando = false, cancelar = false;
+  let modo = "treino", jaExecutou = false;
+  const placarDesafio = { acertos: 0, tentativas: 0 };
 
   // ---------- som ----------
   let audio = null;
@@ -193,16 +247,21 @@
   // menor número de comandos (busca em largura sobre posição, direção e se já pegou a caixa)
   function menorPrograma(d) {
     const ini = [d.robo.x, d.robo.y, d.robo.d, 0], k = (s) => s.join(",");
-    const vistos = new Map([[k(ini), 0]]), fila = [ini];
+    const vistos = new Map([[k(ini), { passos: 0, de: null, cmd: null }]]), fila = [ini];
     while (fila.length) {
-      const s = fila.shift(), passos = vistos.get(k(s)), [x, y, dir, fase] = s;
+      const s = fila.shift(), info = vistos.get(k(s)), [x, y, dir, fase] = s;
+      if (fase === 1 && x === d.destino.x && y === d.destino.y) {
+        const cmds = ["P"]; let c = k(s);
+        while (vistos.get(c).de) { cmds.unshift(vistos.get(c).cmd); c = vistos.get(c).de; }
+        d.solucao = cmds;
+        return info.passos + 1;
+      }
       const prox = [];
       const fx = x + DX[dir], fy = y + DY[dir];
-      if (fx >= 0 && fy >= 0 && fx < d.n && fy < d.n && !d.paredes.has(chave(fx, fy))) prox.push([fx, fy, dir, fase]);
-      prox.push([x, y, (dir + 1) % 4, fase], [x, y, (dir + 3) % 4, fase]);
-      if (fase === 0 && x === d.caixa.x && y === d.caixa.y) prox.push([x, y, dir, 1]);
-      if (fase === 1 && x === d.destino.x && y === d.destino.y) return passos + 1;
-      for (const t of prox) if (!vistos.has(k(t))) { vistos.set(k(t), passos + 1); fila.push(t); }
+      if (fx >= 0 && fy >= 0 && fx < d.n && fy < d.n && !d.paredes.has(chave(fx, fy))) prox.push(["F", [fx, fy, dir, fase]]);
+      prox.push(["D", [x, y, (dir + 1) % 4, fase]], ["E", [x, y, (dir + 3) % 4, fase]]);
+      if (fase === 0 && x === d.caixa.x && y === d.caixa.y) prox.push(["P", [x, y, dir, 1]]);
+      for (const [cmd, t] of prox) if (!vistos.has(k(t))) { vistos.set(k(t), { passos: info.passos + 1, de: k(s), cmd }); fila.push(t); }
     }
     return null;
   }
@@ -227,9 +286,11 @@
   }
 
   // ---------- desenho ----------
-  const SVG_ROBO = `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <polygon points="50,2 62,16 38,16" fill="#ffc93c"/>
-    <line x1="50" y1="16" x2="50" y2="24" stroke="#2b3a5c" stroke-width="4"/>
+  const SVG_SETA = `<svg viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="18" fill="#ffc93c" stroke="#2b3a5c" stroke-width="3"/>
+    <path d="M20 7 L31 21 L24 21 L24 32 L16 32 L16 21 L9 21 Z" fill="#14213d"/></svg>`;
+  const SVG_ROBO = `<svg class="robo-svg" viewBox="0 0 100 100" aria-hidden="true">
+    <line x1="50" y1="12" x2="50" y2="24" stroke="#2b3a5c" stroke-width="4"/>
     <rect x="22" y="22" width="56" height="44" rx="12" fill="#6ea8ff" stroke="#2b3a5c" stroke-width="4"/>
     <circle cx="39" cy="40" r="7" fill="#fff"/><circle cx="61" cy="40" r="7" fill="#fff"/>
     <circle cx="39" cy="38" r="3.5" fill="#14213d"/><circle cx="61" cy="38" r="3.5" fill="#14213d"/>
@@ -261,7 +322,7 @@
     const band = document.createElement("div"); band.className = "peca bandeira"; band.innerHTML = SVG_BANDEIRA;
     posicionar(band, desafio.destino.x, desafio.destino.y, 1); band.style.opacity = ".9"; t.appendChild(band);
     elCaixa = document.createElement("div"); elCaixa.className = "peca caixa"; elCaixa.innerHTML = SVG_CAIXA; t.appendChild(elCaixa);
-    elRobo = document.createElement("div"); elRobo.className = "peca robo"; elRobo.innerHTML = SVG_ROBO; t.appendChild(elRobo);
+    elRobo = document.createElement("div"); elRobo.className = "peca robo"; elRobo.innerHTML = SVG_ROBO + `<div class="seta">${SVG_SETA}</div>`; t.appendChild(elRobo);
   }
   function posicionar(el, x, y, escala = 1) {
     const n = desafio.n, lado = 100 / n;
@@ -270,12 +331,12 @@
     el.style.top = (y * lado + lado * (1 - escala) / 2) + "%";
   }
   function mostrarEstado(semAnimacao) {
-    if (semAnimacao) { elRobo.style.transition = elCaixa.style.transition = "none"; }
+    if (semAnimacao) { elRobo.style.transition = elCaixa.style.transition = elRobo.querySelector(".seta").style.transition = "none"; }
     posicionar(elRobo, estado.x, estado.y, .92);
-    elRobo.style.transform = `rotate(${anguloRobo}deg)`;
+    elRobo.querySelector(".seta").style.transform = `rotate(${anguloRobo}deg)`;
     if (estado.carregando) { posicionar(elCaixa, estado.x, estado.y, .92); elCaixa.classList.add("carregada"); }
     else { posicionar(elCaixa, estado.cx, estado.cy, .8); elCaixa.classList.remove("carregada"); }
-    if (semAnimacao) { void elRobo.offsetWidth; elRobo.style.transition = elCaixa.style.transition = ""; }
+    if (semAnimacao) { void elRobo.offsetWidth; elRobo.style.transition = elCaixa.style.transition = elRobo.querySelector(".seta").style.transition = ""; }
   }
   function voltarAoInicio() {
     estado = { x: desafio.robo.x, y: desafio.robo.y, d: desafio.robo.d, cx: desafio.caixa.x, cy: desafio.caixa.y, carregando: false };
@@ -285,26 +346,33 @@
   }
 
   // ---------- leitura dos comandos ----------
-  // Aceita F, D, E, P (maiúsculas ou minúsculas), número antes do comando para repetir (3F),
-  // e ignora espaços, vírgulas, ponto e vírgula e quebras de linha.
+  // Os comandos são separados por ponto e vírgula: F;F;D;3F;P
+  // Cada comando é F, D, E ou P (maiúscula ou minúscula), com um número antes para repetir (3F).
+  // Espaços e quebras de linha entre os comandos são ignorados; um ; no fim é opcional.
   function interpretar(texto) {
-    const itens = [];   // { c: "F", rotulo: "3F", origem: índice do item escrito }
-    let escrito = 0, i = 0;
-    const limpo = texto.replace(/[,;]/g, " ");
-    while (i < limpo.length) {
-      const ch = limpo[i];
-      if (/\s/.test(ch)) { i++; continue; }
-      let num = "";
-      while (i < limpo.length && /\d/.test(limpo[i])) num += limpo[i++];
-      while (i < limpo.length && /\s/.test(limpo[i])) i++;
-      const letra = (limpo[i] || "").toUpperCase();
-      if (!letra) return { erro: `O número ${num} precisa vir antes de um comando, como ${num}F.` };
-      if (!"FDEP".includes(letra)) return { erro: `"${limpo[i]}" não é um comando. Use só F, D, E e P.` };
-      i++;
-      const vezes = num ? parseInt(num, 10) : 1;
-      if (vezes < 1) return { erro: `${num}${letra}: o número precisa ser 1 ou mais.` };
-      if (vezes > 30) return { erro: `${num}${letra}: use no máximo 30 repetições.` };
-      for (let k = 0; k < vezes; k++) itens.push({ c: letra, origem: escrito });
+    const itens = [];
+    const partes = texto.split(";");
+    let escrito = 0;
+    for (let k = 0; k < partes.length; k++) {
+      const parte = partes[k].replace(/\s+/g, "");
+      if (!parte) continue;
+      const m = parte.match(/^(\d*)([A-Za-z])$/);
+      if (!m) {
+        const letras = parte.replace(/\d/g, "");
+        if (/^[FDEPfdep]{2,}$/.test(letras)) {
+          const exemplo = parte.toUpperCase().split("").join(";");
+          return { erro: `Faltou o ; entre os comandos em "${parte.toUpperCase()}". Escreva assim: ${exemplo}` };
+        }
+        if (/^\d+$/.test(parte)) return { erro: `O número ${parte} precisa vir junto de um comando, como ${parte}F.` };
+        const estranho = parte.match(/[^\dFDEPfdep]/);
+        return { erro: `"${estranho ? estranho[0] : parte}" não é um comando. Use só F, D, E e P, separados por ;` };
+      }
+      const letra = m[2].toUpperCase();
+      if (!"FDEP".includes(letra)) return { erro: `"${m[2]}" não é um comando. Use só F, D, E e P, separados por ;` };
+      const vezes = m[1] ? parseInt(m[1], 10) : 1;
+      if (vezes < 1) return { erro: `${parte}: o número precisa ser 1 ou mais.` };
+      if (vezes > 30) return { erro: `${parte}: use no máximo 30 repetições.` };
+      for (let r = 0; r < vezes; r++) itens.push({ c: letra, origem: escrito });
       escrito++;
       if (itens.length > 300) return { erro: "Programa muito longo: no máximo 300 comandos." };
     }
@@ -328,10 +396,12 @@
 
   async function executar() {
     if (rodando) return;
+    if (modo === "desafio" && jaExecutou) return;
     const prog = interpretar($("codigo").value);
     if (prog.erro) { $("fita").innerHTML = ""; mensagem(prog.erro, "erro"); tom(220, .25, "sawtooth", .08); return; }
     if (!prog.itens.length) { $("fita").innerHTML = ""; mensagem("Escreva os comandos do robô e aperte IR!", "erro"); $("codigo").focus(); return; }
     voltarAoInicio();
+    if (modo === "desafio") { jaExecutou = true; }
     desenharFita(prog.itens);
     const fita = $("fita").children;
     bloquear(true); cancelar = false;
@@ -371,11 +441,13 @@
       fita[i].classList.remove("atual"); fita[i].classList.add("feito");
     }
     bloquear(false);
+    if (modo === "desafio") { $("codigo").disabled = true; document.querySelectorAll(".teclado button").forEach((b) => { b.disabled = true; }); }
     if (!resultado) {
       if (estado.cx === desafio.destino.x && estado.cy === desafio.destino.y && !estado.carregando) resultado = { venceu: true, usados: prog.itens.length, sobraram: 0 };
       else if (estado.carregando) resultado = { fim: "O robô está com a caixa, mas ainda não a soltou no destino. Use P no quadrado da bandeira." };
       else resultado = { fim: "Os comandos acabaram e a caixa ainda não chegou ao destino. Ajuste o programa e tente de novo!" };
     }
+    if (modo === "desafio") { fimDoDesafio(resultado, prog); return; }
     if (resultado.parou) { mensagem("Programa parado."); voltarAoInicio(); return; }
     if (resultado.erro) { mensagem(resultado.erro + " Corrija e aperte IR! de novo.", "erro"); seguidos = 0; atualizarPlacar(); return; }
     if (resultado.fim) { mensagem(resultado.fim, "erro"); seguidos = 0; atualizarPlacar(); return; }
@@ -390,15 +462,64 @@
     mensagem(txt, "ok");
   }
 
-  function atualizarPlacar() { $("seguidos").textContent = seguidos; $("total").textContent = total; }
+  // solução mais curta, com repetições juntas (F;F;F vira 3F)
+  function solucaoTexto() {
+    const s = desafio.solucao || [], out = [];
+    for (let i = 0; i < s.length;) { let j = i; while (j < s.length && s[j] === s[i]) j++; const n = j - i; out.push(s[i] === "F" && n > 2 ? n + "F" : Array(n).fill(s[i]).join(";")); i = j; }
+    return out.join(";") + ";";
+  }
+  function fimDoDesafio(resultado, prog) {
+    placarDesafio.tentativas++;
+    const venceu = !!resultado.venceu;
+    if (venceu) placarDesafio.acertos++;
+    atualizarPlacar();
+    $("resultado-titulo").textContent = venceu ? "🎉 Desafio cumprido!" : "😕 Não foi dessa vez";
+    let txt;
+    if (venceu) txt = resultado.usados <= desafio.minimo ? `Você usou ${resultado.usados} comandos: o menor programa possível! 🏆` : `Você usou ${resultado.usados} comandos. Dava para fazer com ${desafio.minimo}.`;
+    else txt = resultado.erro || resultado.fim;
+    $("resultado-texto").textContent = txt;
+    $("resultado-placar").textContent = `Placar do desafio: ${placarDesafio.acertos} acerto${placarDesafio.acertos === 1 ? "" : "s"} em ${placarDesafio.tentativas} desafio${placarDesafio.tentativas === 1 ? "" : "s"}.`;
+    $("resultado-solucao").hidden = venceu;
+    $("solucao").textContent = solucaoTexto();
+    roboGrande($("robo-resultado"), estado.d);
+    mensagem(venceu ? "🎉 Desafio cumprido!" : txt, venceu ? "ok" : "erro");
+    if (venceu) elRobo.classList.add("festa");
+    setTimeout(() => { $("tela-resultado").hidden = false; $("proximo-desafio").focus(); }, venceu ? 900 : 1100);
+  }
+  function trocarModo(novo) {
+    if (rodando || novo === modo) return;
+    modo = novo;
+    document.body.classList.toggle("desafio", modo === "desafio");
+    document.querySelectorAll(".modos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
+    placarDesafio.acertos = placarDesafio.tentativas = 0;
+    iniciar();
+    if (modo === "desafio") { roboGrande($("robo-grande"), desafio.robo.d); $("tela-inicio").hidden = false; $("comecar-desafio").focus(); }
+    atualizarPlacar();
+  }
+  function atualizarPlacar() {
+    if (modo === "desafio") {
+      $("seguidos").parentElement.firstChild.textContent = "Desafios ";
+      $("seguidos").textContent = placarDesafio.tentativas;
+      $("total").parentElement.firstChild.textContent = "Acertos ";
+      $("total").textContent = placarDesafio.acertos;
+      return;
+    }
+    $("seguidos").parentElement.firstChild.textContent = "Acertos seguidos ";
+    $("total").parentElement.firstChild.textContent = "Total de acertos "; $("seguidos").textContent = seguidos; $("total").textContent = total; }
 
   function iniciar() {
     desafio = novoDesafio();
+    jaExecutou = false;
+    $("tela-resultado").hidden = true;
     desenharTabuleiro();
     voltarAoInicio();
     $("fita").innerHTML = "";
     $("codigo").value = "";
-    mensagem(`O robô está olhando ${NOME_DIR[desafio.robo.d]}. Leve a caixa até a bandeira!`);
+    $("ir").textContent = "IR!";
+    $("codigo").disabled = false; document.querySelectorAll(".teclado button").forEach((b) => { b.disabled = false; });
+    mensagem(modo === "desafio"
+      ? `Uma chance só! O robô está olhando ${NOME_DIR[desafio.robo.d]}. Escreva o programa inteiro e aperte IR!`
+      : `O robô está olhando ${NOME_DIR[desafio.robo.d]}. Leve a caixa até a bandeira!`);
     document.querySelectorAll(".niveis button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nivel === nivel)));
   }
 
@@ -410,9 +531,12 @@
   });
   $("novo").addEventListener("click", () => { iniciar(); $("codigo").focus(); });
   $("limpar").addEventListener("click", () => { $("codigo").value = ""; $("codigo").focus(); });
-  $("apagar").addEventListener("click", () => { const c = $("codigo"); c.value = c.value.replace(/\s*\S$/, ""); c.focus(); });
+  // apaga o último comando inteiro (com o seu ;)
+  $("apagar").addEventListener("click", () => { const c = $("codigo"); c.value = c.value.replace(/\s*[^;\s]*;?\s*$/, ""); c.focus(); });
   document.querySelectorAll(".teclado button[data-t]").forEach((b) => b.addEventListener("click", () => {
-    const c = $("codigo"); c.value += b.dataset.t; c.focus(); c.setSelectionRange(c.value.length, c.value.length);
+    const c = $("codigo"), t = b.dataset.t;
+    c.value += "FDEP".includes(t) ? t + ";" : t;
+    c.focus(); c.setSelectionRange(c.value.length, c.value.length);
   }));
   $("codigo").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !e.shiftKey)) { e.preventDefault(); executar(); }
@@ -421,6 +545,15 @@
     if (rodando) return;
     nivel = b.dataset.nivel; guardar("nivel", nivel); seguidos = 0; atualizarPlacar(); iniciar();
   }));
+
+  document.querySelectorAll(".modos button").forEach((b) => b.addEventListener("click", () => trocarModo(b.dataset.modo)));
+  $("comecar-desafio").addEventListener("click", () => { $("tela-inicio").hidden = true; $("codigo").focus(); });
+  $("proximo-desafio").addEventListener("click", () => { iniciar(); $("codigo").focus(); });
+  $("ver-malha").addEventListener("click", () => { $("tela-resultado").hidden = true; mensagem("Aperte Próximo desafio para continuar.", ""); $("ir").textContent = "Próximo desafio"; });
+  // no desafio, depois da única tentativa, o botão IR! leva ao próximo desafio
+  $("ir").addEventListener("click", (e) => {
+    if (modo === "desafio" && jaExecutou && !rodando) { e.stopImmediatePropagation(); iniciar(); $("codigo").focus(); }
+  }, true);
 
   atualizarPlacar();
   iniciar();
