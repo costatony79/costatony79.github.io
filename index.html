@@ -4,15 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Professor Tony Costa</title>
-<meta name="description" content="Aplicativos web do Professor Tony Santos Costa para a sala de aula: atividades do SAEB, fluência de leitura, grupos e seminários, eleição de líder de turma e o GrimórioFC.">
+<meta name="description" content="Aplicativos web do Professor Tony Santos Costa para a sala de aula: atividades escolares, gestão da turma e jogos para os momentos livres.">
 <link rel="icon" href="img/logo_professor_tony.png">
 <link rel="stylesheet" href="css/bootstrap.min.css">
 <style>
   /* Só o que o Bootstrap não tem. */
   body { background-color: #f8f9fa; }
   .apresentacao { background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); }
-  .apresentacao .logo { width: 140px; height: 140px; object-fit: contain; background: #fff; border-radius: 50%; padding: .6rem; }
-  .apresentacao .foto-perfil { width: 170px; height: 170px; object-fit: cover; padding: 0; border: 4px solid #fff; }
+  .abas-apps { gap: .5rem; flex-wrap: wrap; }
+  .abas-apps .nav-link { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border: 2px solid #0d6efd; color: #0d6efd; padding: .55rem 1.1rem; }
+  .abas-apps .nav-link:hover { background: #e7f0ff; color: #0a58ca; }
+  .abas-apps .nav-link.active, .abas-apps .nav-link.active:hover, .abas-apps .nav-link.active:focus { background: #0d6efd; color: #fff; }
+  .abas-apps .nav-link .badge { font-weight: 700; }
   .card-app { transition: transform .15s ease, box-shadow .15s ease; }
   .card-app:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important; }
   .card-app .foto { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid rgba(0, 0, 0, .08); }
@@ -40,12 +43,9 @@
 </nav>
 
 <header class="apresentacao text-white">
-  <div class="container py-5">
-    <div class="row align-items-center g-4">
-      <div class="col-md-auto text-center">
-        <img src="img/foto_tony.jpg" alt="Foto do Professor Tony Costa" class="logo foto-perfil shadow">
-      </div>
-      <div class="col-md">
+  <div class="container py-4 py-md-5">
+    <div class="row g-4">
+      <div class="col">
         <h1 class="display-5 fw-bold mb-1">Tony Santos Costa</h1>
         <p class="fs-5 mb-3" style="opacity:.85">Msc., Esp. · Professor da Educação Básica · Boa Vista, Roraima</p>
         <p class="lead mb-3" style="max-width: 46rem;">
@@ -65,10 +65,21 @@
 
 <main class="container py-5">
   <section id="apps">
-    <h2 class="h3 mb-1">Aplicativos</h2>
-    <p class="text-muted mb-4">Todos funcionam no navegador do computador, da lousa digital ou do celular.</p>
-
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <h2 class="h3 mb-3">Aplicativos</h2>
+    <ul class="nav nav-pills abas-apps mb-3" role="tablist" aria-label="Categorias de aplicativos">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="aba-escolar" type="button" role="tab" aria-controls="painel-escolar" aria-selected="true" data-aba="escolar">Escolar <span class="badge rounded-pill bg-light text-dark ms-1">6</span></button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="aba-turma" type="button" role="tab" aria-controls="painel-turma" aria-selected="false" data-aba="turma">Gestão da turma <span class="badge rounded-pill bg-light text-dark ms-1">3</span></button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="aba-diversao" type="button" role="tab" aria-controls="painel-diversao" aria-selected="false" data-aba="diversao">Jogos e diversão <span class="badge rounded-pill bg-light text-dark ms-1">4</span></button>
+      </li>
+    </ul>
+    <div class="painel-aba" id="painel-escolar" role="tabpanel" aria-labelledby="aba-escolar">
+      <p class="text-muted mb-4">Atividades para os estudantes aprenderem, na sala de aula ou em casa.</p>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
 
       <div class="col">
         <article class="card h-100 shadow-sm card-app">
@@ -100,56 +111,14 @@
 
       <div class="col">
         <article class="card h-100 shadow-sm card-app">
-          <img src="img/apps/grupos.jpg" class="card-img-top foto" alt="Tela do Grupos da Turma" loading="lazy">
+          <img src="img/apps/robo.jpg" class="card-img-top foto" alt="Malha do Robô Programador com o robô, a caixa e a bandeira de destino" loading="lazy">
           <div class="card-body">
-            <span class="badge bg-info text-dark mb-2">Organização</span>
-            <h3 class="h5 card-title">Grupos da Turma</h3>
-            <p class="card-text">Calcula quantos alunos ficam em cada grupo, sorteia os grupos a partir da lista de chamada e monta o cronograma de seminários.</p>
+            <span class="badge bg-dark mb-2">Programação</span>
+            <h3 class="h5 card-title">Robô Programador</h3>
+            <p class="card-text">Desafios de algoritmo: o estudante escreve os comandos (F, D, E, P e S, separados por ;) para o robô pegar a caixa e levá-la até a bandeira. Tem modo treino e modo desafio, com uma chance só.</p>
           </div>
           <div class="card-footer bg-white border-0 pt-0 pb-3">
-            <a href="https://costatony79.github.io/grupos-da-turma/" class="btn btn-primary w-100">Abrir</a>
-          </div>
-        </article>
-      </div>
-
-      <div class="col">
-        <article class="card h-100 shadow-sm card-app">
-          <img src="img/apps/futebol.jpg" class="card-img-top foto" alt="Partida do Futebol de Botão em andamento" loading="lazy">
-          <div class="card-body">
-            <span class="badge bg-danger mb-2">Entretenimento</span>
-            <h3 class="h5 card-title">Futebol de Botão</h3>
-            <p class="card-text">Para os momentos livres da turma: cada time ganha nome, cores e escudo, e a partida acontece sozinha, de forma totalmente aleatória. São 90 minutos de jogo em 1 minuto, com intervalo e troca de lado.</p>
-          </div>
-          <div class="card-footer bg-white border-0 pt-0 pb-3">
-            <a href="https://costatony79.github.io/futebol-de-botao/" class="btn btn-primary w-100">Abrir</a>
-          </div>
-        </article>
-      </div>
-
-      <div class="col">
-        <article class="card h-100 shadow-sm card-app">
-          <img src="img/apps/stop.jpg" class="card-img-top foto" alt="Roletas de letras e categorias do Roleta do Stop" loading="lazy">
-          <div class="card-body">
-            <span class="badge bg-danger mb-2">Entretenimento</span>
-            <h3 class="h5 card-title">Roleta do Stop</h3>
-            <p class="card-text">Stop (adedonha) com duas roletas, uma de letras e outra de categorias. Ao girar, o estudante tem 10 segundos para dizer algo da categoria com a letra sorteada.</p>
-          </div>
-          <div class="card-footer bg-white border-0 pt-0 pb-3">
-            <a href="https://costatony79.github.io/roleta-do-stop/" class="btn btn-primary w-100">Abrir</a>
-          </div>
-        </article>
-      </div>
-
-      <div class="col">
-        <article class="card h-100 shadow-sm card-app">
-          <img src="img/apps/impostor.jpg" class="card-img-top foto" alt="Tela do Jogo do Impostor com o nome de quem dá a pista e o cronômetro" loading="lazy">
-          <div class="card-body">
-            <span class="badge bg-danger mb-2">Entretenimento</span>
-            <h3 class="h5 card-title">Jogo do Impostor</h3>
-            <p class="card-text">Todos recebem a mesma palavra, menos o impostor. Cada estudante dá uma pista na sua vez, com o tempo na tela, e a turma vota para descobrir quem é. Mais de 2.900 palavras em 26 categorias.</p>
-          </div>
-          <div class="card-footer bg-white border-0 pt-0 pb-3">
-            <a href="https://costatony79.github.io/jogo-do-impostor/" class="btn btn-primary w-100">Abrir</a>
+            <a href="robo-programador/" class="btn btn-primary w-100">Abrir</a>
           </div>
         </article>
       </div>
@@ -196,18 +165,22 @@
         </article>
       </div>
 
+      </div>
+    </div>
+    <div class="painel-aba" id="painel-turma" role="tabpanel" aria-labelledby="aba-turma" hidden>
+      <p class="text-muted mb-4">Ferramentas para organizar a turma: grupos, eleição de líder e a plataforma das turmas.</p>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
       <div class="col">
         <article class="card h-100 shadow-sm card-app">
-          <div class="capa capa-grimorio" role="img" aria-label="GrimórioFC">
-            <div><span>GrimórioFC</span><small>plataforma das turmas</small></div>
-          </div>
+          <img src="img/apps/grupos.jpg" class="card-img-top foto" alt="Tela do Grupos da Turma" loading="lazy">
           <div class="card-body">
-            <span class="badge bg-secondary mb-2">Plataforma</span>
-            <h3 class="h5 card-title">GrimórioFC</h3>
-            <p class="card-text">Plataforma online das turmas. Os alunos entram com usuário e senha ou criam a conta com o código da turma.</p>
+            <span class="badge bg-info text-dark mb-2">Organização</span>
+            <h3 class="h5 card-title">Grupos da Turma</h3>
+            <p class="card-text">Calcula quantos alunos ficam em cada grupo, sorteia os grupos a partir da lista de chamada e monta o cronograma de seminários.</p>
           </div>
           <div class="card-footer bg-white border-0 pt-0 pb-3">
-            <a href="https://grimoriofc.online" class="btn btn-primary w-100">Abrir grimoriofc.online</a>
+            <a href="https://costatony79.github.io/grupos-da-turma/" class="btn btn-primary w-100">Abrir</a>
           </div>
         </article>
       </div>
@@ -227,6 +200,85 @@
         </article>
       </div>
 
+      <div class="col">
+        <article class="card h-100 shadow-sm card-app">
+          <div class="capa capa-grimorio" role="img" aria-label="GrimórioFC">
+            <div><span>GrimórioFC</span><small>plataforma das turmas</small></div>
+          </div>
+          <div class="card-body">
+            <span class="badge bg-secondary mb-2">Plataforma</span>
+            <h3 class="h5 card-title">GrimórioFC</h3>
+            <p class="card-text">Plataforma online das turmas. Os alunos entram com usuário e senha ou criam a conta com o código da turma.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <a href="https://grimoriofc.online" class="btn btn-primary w-100">Abrir grimoriofc.online</a>
+          </div>
+        </article>
+      </div>
+
+      </div>
+    </div>
+    <div class="painel-aba" id="painel-diversao" role="tabpanel" aria-labelledby="aba-diversao" hidden>
+      <p class="text-muted mb-4">Para os momentos livres da turma.</p>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+      <div class="col">
+        <article class="card h-100 shadow-sm card-app">
+          <img src="img/apps/impostor.jpg" class="card-img-top foto" alt="Tela do Jogo do Impostor com o nome de quem dá a pista e o cronômetro" loading="lazy">
+          <div class="card-body">
+            <span class="badge bg-danger mb-2">Jogo</span>
+            <h3 class="h5 card-title">Jogo do Impostor</h3>
+            <p class="card-text">Todos recebem a mesma palavra, menos o impostor. Cada estudante dá uma pista na sua vez, com o tempo na tela, e a turma vota para descobrir quem é. Mais de 2.900 palavras em 26 categorias.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <a href="https://costatony79.github.io/jogo-do-impostor/" class="btn btn-primary w-100">Abrir</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card h-100 shadow-sm card-app">
+          <img src="img/apps/stop.jpg" class="card-img-top foto" alt="Roletas de letras e categorias do Roleta do Stop" loading="lazy">
+          <div class="card-body">
+            <span class="badge bg-danger mb-2">Jogo</span>
+            <h3 class="h5 card-title">Roleta do Stop</h3>
+            <p class="card-text">Stop (adedonha) com duas roletas, uma de letras e outra de categorias. Ao girar, o estudante tem 10 segundos para dizer algo da categoria com a letra sorteada.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <a href="https://costatony79.github.io/roleta-do-stop/" class="btn btn-primary w-100">Abrir</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card h-100 shadow-sm card-app">
+          <img src="img/apps/futebol.jpg" class="card-img-top foto" alt="Partida do Futebol de Botão em andamento" loading="lazy">
+          <div class="card-body">
+            <span class="badge bg-danger mb-2">Jogo</span>
+            <h3 class="h5 card-title">Futebol de Botão</h3>
+            <p class="card-text">Para os momentos livres da turma: cada time ganha nome, cores e escudo, e a partida acontece sozinha, de forma totalmente aleatória. São 90 minutos de jogo em 1 minuto, com intervalo e troca de lado.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <a href="https://costatony79.github.io/futebol-de-botao/" class="btn btn-primary w-100">Abrir</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card h-100 shadow-sm card-app">
+          <img src="img/apps/cubo.jpg" class="card-img-top foto" alt="Página do tutorial do Cubo Mágico pelo método CFOP" loading="lazy">
+          <div class="card-body">
+            <span class="badge bg-danger mb-2">Desafio</span>
+            <h3 class="h5 card-title">Cubo Mágico pelo método CFOP</h3>
+            <p class="card-text">Tutorial ilustrado para resolver o cubo mágico mais rápido: notação, cruz, F2L, OLL e PLL, com as animações de cada algoritmo.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <a href="cubo-cfop/" class="btn btn-primary w-100">Abrir</a>
+          </div>
+        </article>
+      </div>
+
+      </div>
     </div>
   </section>
 
@@ -297,6 +349,45 @@
 <footer class="container pb-4 text-center text-muted small">
   Professor Tony Santos Costa · Boa Vista, Roraima
 </footer>
+
+<script>
+  // Abas dos aplicativos. A aba escolhida fica no endereço (#escolar, #turma, #diversao) e pode ser compartilhada.
+  (function () {
+    var botoes = Array.prototype.slice.call(document.querySelectorAll(".abas-apps [data-aba]"));
+    function abrir(nome, foco) {
+      var achou = botoes.some(function (b) { return b.getAttribute("data-aba") === nome; });
+      if (!achou) nome = botoes[0].getAttribute("data-aba");
+      botoes.forEach(function (b) {
+        var ativa = b.getAttribute("data-aba") === nome;
+        b.classList.toggle("active", ativa);
+        b.setAttribute("aria-selected", ativa ? "true" : "false");
+        b.tabIndex = ativa ? 0 : -1;
+        document.getElementById("painel-" + b.getAttribute("data-aba")).hidden = !ativa;
+        if (ativa && foco) b.focus();
+      });
+    }
+    botoes.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        var nome = b.getAttribute("data-aba");
+        abrir(nome);
+        if (history.replaceState) history.replaceState(null, "", "#" + nome);
+      });
+      b.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        var prox = botoes[(i + d + botoes.length) % botoes.length];
+        abrir(prox.getAttribute("data-aba"), true);
+        if (history.replaceState) history.replaceState(null, "", "#" + prox.getAttribute("data-aba"));
+      });
+    });
+    var inicial = location.hash.replace("#", "");
+    abrir(inicial);
+    if (botoes.some(function (b) { return b.getAttribute("data-aba") === inicial; })) {
+      document.getElementById("apps").scrollIntoView();
+    }
+  })();
+</script>
 
 </body>
 </html>
