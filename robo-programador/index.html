@@ -134,22 +134,23 @@
         <b>F</b><span>anda 1 quadrado para a frente</span>
         <b>D</b><span>vira para a direita</span>
         <b>E</b><span>vira para a esquerda</span>
-        <b>P</b><span>pega a caixa (ou solta, se já estiver com ela)</span>
+        <b>P</b><span>pega a caixa</span>
+        <b>S</b><span>solta a caixa</span>
         <b>3F</b><span>repete: o mesmo que F;F;F</span>
-        <b>;</b><span>separa um comando do outro: F;F;D;P</span>
+        <b>;</b><span>separa um comando do outro: F;F;D;P;S</span>
       </div>
-      <textarea id="codigo" spellcheck="false" autocomplete="off" aria-label="Comandos do robô" placeholder="F;F;D;P;"></textarea>
+      <textarea id="codigo" spellcheck="false" autocomplete="off" aria-label="Comandos do robô" placeholder="F;F;D;P;F;S;"></textarea>
       <div class="teclado" aria-label="Teclado de comandos">
         <button type="button" class="cmd" data-t="F">F</button>
         <button type="button" class="cmd" data-t="D">D</button>
         <button type="button" class="cmd" data-t="E">E</button>
         <button type="button" class="cmd" data-t="P">P</button>
+        <button type="button" class="cmd" data-t="S">S</button>
         <button type="button" data-t=";">;</button>
         <button type="button" data-t="2">2</button>
         <button type="button" data-t="3">3</button>
         <button type="button" data-t="4">4</button>
         <button type="button" data-t="5">5</button>
-        <button type="button" data-t="6">6</button>
         <button type="button" id="apagar" aria-label="Apagar o último">⌫</button>
         <button type="button" id="limpar">Limpar</button>
       </div>
@@ -251,7 +252,7 @@
     while (fila.length) {
       const s = fila.shift(), info = vistos.get(k(s)), [x, y, dir, fase] = s;
       if (fase === 1 && x === d.destino.x && y === d.destino.y) {
-        const cmds = ["P"]; let c = k(s);
+        const cmds = ["S"]; let c = k(s);
         while (vistos.get(c).de) { cmds.unshift(vistos.get(c).cmd); c = vistos.get(c).de; }
         d.solucao = cmds;
         return info.passos + 1;
@@ -347,7 +348,7 @@
 
   // ---------- leitura dos comandos ----------
   // Os comandos são separados por ponto e vírgula: F;F;D;3F;P
-  // Cada comando é F, D, E ou P (maiúscula ou minúscula), com um número antes para repetir (3F).
+  // Cada comando é F, D, E, P ou S (maiúscula ou minúscula), com um número antes para repetir (3F).
   // Espaços e quebras de linha entre os comandos são ignorados; um ; no fim é opcional.
   function interpretar(texto) {
     const itens = [];
@@ -359,16 +360,16 @@
       const m = parte.match(/^(\d*)([A-Za-z])$/);
       if (!m) {
         const letras = parte.replace(/\d/g, "");
-        if (/^[FDEPfdep]{2,}$/.test(letras)) {
+        if (/^[FDEPSfdeps]{2,}$/.test(letras)) {
           const exemplo = parte.toUpperCase().split("").join(";");
           return { erro: `Faltou o ; entre os comandos em "${parte.toUpperCase()}". Escreva assim: ${exemplo}` };
         }
         if (/^\d+$/.test(parte)) return { erro: `O número ${parte} precisa vir junto de um comando, como ${parte}F.` };
-        const estranho = parte.match(/[^\dFDEPfdep]/);
-        return { erro: `"${estranho ? estranho[0] : parte}" não é um comando. Use só F, D, E e P, separados por ;` };
+        const estranho = parte.match(/[^\dFDEPSfdeps]/);
+        return { erro: `"${estranho ? estranho[0] : parte}" não é um comando. Use só F, D, E, P e S, separados por ;` };
       }
       const letra = m[2].toUpperCase();
-      if (!"FDEP".includes(letra)) return { erro: `"${m[2]}" não é um comando. Use só F, D, E e P, separados por ;` };
+      if (!"FDEPS".includes(letra)) return { erro: `"${m[2]}" não é um comando. Use só F, D, E, P e S, separados por ;` };
       const vezes = m[1] ? parseInt(m[1], 10) : 1;
       if (vezes < 1) return { erro: `${parte}: o número precisa ser 1 ou mais.` };
       if (vezes > 30) return { erro: `${parte}: use no máximo 30 repetições.` };
@@ -421,14 +422,18 @@
         else if (desafio.paredes.has(chave(x, y))) { resultado = { erro: `O comando nº ${i + 1} (F) bateu na parede.`, i }; }
         else { estado.x = x; estado.y = y; tom(420, .05, "square", .06); }
       } else if (c === "P") {
-        if (estado.carregando) {
+        if (estado.carregando) resultado = { erro: `O comando nº ${i + 1} (P) mandou pegar, mas o robô já está com a caixa.`, i };
+        else if (estado.x === estado.cx && estado.y === estado.cy) { estado.carregando = true; tom(660, .1); }
+        else resultado = { erro: `O comando nº ${i + 1} (P) foi usado onde não há caixa para pegar.`, i };
+      } else if (c === "S") {
+        if (!estado.carregando) resultado = { erro: `O comando nº ${i + 1} (S) mandou soltar, mas o robô não está com a caixa.`, i };
+        else {
           estado.carregando = false; estado.cx = estado.x; estado.cy = estado.y; tom(330, .1);
           if (estado.x === desafio.destino.x && estado.y === desafio.destino.y) {
             mostrarEstado(); fita[i].classList.remove("atual"); fita[i].classList.add("feito");
             resultado = { venceu: true, usados: i + 1, sobraram: prog.itens.length - i - 1 }; break;
           }
-        } else if (estado.x === estado.cx && estado.y === estado.cy) { estado.carregando = true; tom(660, .1); }
-        else resultado = { erro: `O comando nº ${i + 1} (P) foi usado onde não há caixa para pegar.`, i };
+        }
       }
       if (resultado && resultado.erro) {
         fita[i].classList.remove("atual"); fita[i].classList.add("erro");
@@ -444,7 +449,7 @@
     if (modo === "desafio") { $("codigo").disabled = true; document.querySelectorAll(".teclado button").forEach((b) => { b.disabled = true; }); }
     if (!resultado) {
       if (estado.cx === desafio.destino.x && estado.cy === desafio.destino.y && !estado.carregando) resultado = { venceu: true, usados: prog.itens.length, sobraram: 0 };
-      else if (estado.carregando) resultado = { fim: "O robô está com a caixa, mas ainda não a soltou no destino. Use P no quadrado da bandeira." };
+      else if (estado.carregando) resultado = { fim: "O robô está com a caixa, mas ainda não a soltou no destino. Use S no quadrado da bandeira." };
       else resultado = { fim: "Os comandos acabaram e a caixa ainda não chegou ao destino. Ajuste o programa e tente de novo!" };
     }
     if (modo === "desafio") { fimDoDesafio(resultado, prog); return; }
@@ -535,7 +540,7 @@
   $("apagar").addEventListener("click", () => { const c = $("codigo"); c.value = c.value.replace(/\s*[^;\s]*;?\s*$/, ""); c.focus(); });
   document.querySelectorAll(".teclado button[data-t]").forEach((b) => b.addEventListener("click", () => {
     const c = $("codigo"), t = b.dataset.t;
-    c.value += "FDEP".includes(t) ? t + ";" : t;
+    c.value += "FDEPS".includes(t) ? t + ";" : t;
     c.focus(); c.setSelectionRange(c.value.length, c.value.length);
   }));
   $("codigo").addEventListener("keydown", (e) => {
