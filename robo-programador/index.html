@@ -335,10 +335,22 @@
     let alt;
     if (matchMedia("(max-width: 860px)").matches) alt = window.innerHeight * 0.48;   // celular: malha em cima, painel embaixo
     else alt = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // Nunca passa da parte visível da janela (barra do navegador, zoom, tela 16:9 baixa...)
+    const visivel = (window.visualViewport ? visualViewport.height : window.innerHeight);
+    const topo = area.getBoundingClientRect().top + parseFloat(cs.paddingTop);
+    alt = Math.min(alt, visivel - topo - parseFloat(cs.paddingBottom) - 10);
     const lado = Math.max(120, Math.floor(Math.min(larg, alt)));
     t.style.width = t.style.height = lado + "px";
   }
-  window.addEventListener("resize", ajustarMalha);
+  // Altura real da janela visível (navegadores antigos e de celular erram o 100vh)
+  function ajustarAltura() {
+    const h = window.visualViewport ? visualViewport.height : window.innerHeight;
+    document.body.style.height = Math.round(h) + "px";
+    ajustarMalha();
+  }
+  window.addEventListener("resize", ajustarAltura);
+  if (window.visualViewport) visualViewport.addEventListener("resize", ajustarAltura);
+  window.addEventListener("load", ajustarAltura);
   window.addEventListener("orientationchange", ajustarMalha);
   if (window.ResizeObserver) new ResizeObserver(ajustarMalha).observe(document.querySelector(".tabuleiro-area"));
 
@@ -388,7 +400,7 @@
     t.innerHTML = "";
     t.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
     t.style.gridTemplateRows = `repeat(${n}, 1fr)`;
-    ajustarMalha();
+    ajustarAltura();
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const c = document.createElement("div");
       c.className = "celula" + ((x + y) % 2 ? " alt" : "");
