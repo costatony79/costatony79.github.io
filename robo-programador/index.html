@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robô Programador</title>
+<meta name="description" content="Escreva os comandos F, D, E e P para o robô pegar a caixa e levá-la até o destino. Um desafio novo a cada vez.">
+<meta name="theme-color" content="#14213d">
+<style>
+  :root {
+    --fundo: #14213d; --fundo2: #1f3466; --painel: rgba(255,255,255,.07); --borda: rgba(255,255,255,.15);
+    --texto: #f5f7ff; --suave: #aeb9d9; --sol: #ffc93c; --menta: #3ddc97; --coral: #ff6b6b; --azul: #6ea8ff;
+    --chao: #e9eef8; --chao2: #dde4f2; --parede: #3a4766; --caixa: #c8853b; --destino: #2fbf71;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--fundo); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--texto);
+    background: radial-gradient(circle at 50% -20%, var(--fundo2), var(--fundo) 60%) no-repeat, var(--fundo);
+    font: 17px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; padding: 14px 16px 26px;
+  }
+  .pagina { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 3.4vw, 2.3rem); font-weight: 900; }
+  h1 span { color: var(--sol); }
+  .placar { display: flex; flex-wrap: wrap; gap: 8px 18px; font-weight: 700; color: var(--suave); }
+  .placar b { color: var(--texto); font-variant-numeric: tabular-nums; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  button, select { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 16px; cursor: pointer; background: rgba(255,255,255,.12); color: var(--texto); }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid var(--sol); outline-offset: 2px; }
+  .niveis { display: inline-flex; gap: 6px; background: rgba(0,0,0,.25); padding: 4px; border-radius: 14px; }
+  .niveis button { padding: 7px 14px; background: transparent; color: var(--suave); }
+  .niveis button[aria-pressed="true"] { background: var(--sol); color: #2b1d00; }
+
+  /* Tabuleiro */
+  .tabuleiro-area { background: var(--painel); border: 1px solid var(--borda); border-radius: 18px; padding: 14px; }
+  .tabuleiro { position: relative; width: min(100%, calc(100vh - 170px)); min-width: 260px; aspect-ratio: 1; margin: 0 auto;
+    display: grid; border-radius: 10px; overflow: hidden; background: var(--chao); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .celula { position: relative; background: var(--chao); outline: 1px solid rgba(20,33,61,.12); }
+  .celula.alt { background: var(--chao2); }
+  .celula.parede { background: var(--parede); background-image: linear-gradient(135deg, rgba(255,255,255,.08) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.08) 75%, transparent 75%); background-size: 18px 18px; }
+  .celula.destino::after { content: ""; position: absolute; inset: 10%; border: 4px dashed var(--destino); border-radius: 10px; background: rgba(47,191,113,.16); }
+  .celula.inicio::before { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: rgba(110,168,255,.25); }
+  .peca { position: absolute; transition: left .32s ease-in-out, top .32s ease-in-out, transform .32s ease-in-out; pointer-events: none; }
+  .robo svg, .caixa svg, .bandeira svg { width: 100%; height: 100%; display: block; }
+  .caixa { transition: left .32s ease-in-out, top .32s ease-in-out, transform .25s; }
+  .caixa.carregada { transform: scale(.55) translateY(-10%); z-index: 3; }
+  .robo { z-index: 2; }
+  .robo.batida { animation: batida .4s; }
+  @keyframes batida { 25% { filter: drop-shadow(0 0 8px var(--coral)); } 50% { translate: 4% 0; } 75% { translate: -4% 0; } }
+  .festa { animation: festa .6s ease-in-out 3; }
+  @keyframes festa { 50% { translate: 0 -12%; } }
+
+  /* Programa */
+  .programa { background: var(--painel); border: 1px solid var(--borda); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+  .programa h2 { margin: 0; font-size: 1.05rem; color: var(--suave); text-transform: uppercase; letter-spacing: .1em; }
+  .legenda { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .95rem; color: var(--suave); }
+  .legenda b { color: var(--sol); font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; font: 700 1.6rem/1.35 ui-monospace, Consolas, "Courier New", monospace; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--texto); background: rgba(0,0,0,.3); border: 2px solid var(--borda); border-radius: 12px; padding: 10px 12px; }
+  .teclado { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .teclado button { padding: 10px 0; font-family: ui-monospace, Consolas, monospace; font-size: 1.15rem; }
+  .teclado #limpar { font-family: inherit; font-size: .9rem; }
+  .teclado button.cmd { background: rgba(255,201,60,.18); color: var(--sol); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ir { flex: 1 1 140px; background: var(--menta); color: #04281a; font-size: 1.5rem; font-weight: 900; padding: 12px 18px; box-shadow: 0 5px 0 #22a26c; }
+  .ir:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #22a26c; }
+  .fita { display: flex; flex-wrap: wrap; gap: 5px; min-height: 34px; }
+  .fita span { min-width: 30px; text-align: center; padding: 3px 7px; border-radius: 8px; background: rgba(255,255,255,.1); font: 700 1rem ui-monospace, Consolas, monospace; }
+  .fita span.feito { background: rgba(61,220,151,.25); color: var(--menta); }
+  .fita span.atual { background: var(--sol); color: #2b1d00; transform: scale(1.12); }
+  .fita span.erro { background: var(--coral); color: #fff; }
+  .mensagem { min-height: 3em; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.2); font-weight: 700; }
+  .mensagem.ok { background: rgba(61,220,151,.2); color: var(--menta); }
+  .mensagem.erro { background: rgba(255,107,107,.18); color: #ffb3b3; }
+  .velocidade { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: .95rem; }
+  .velocidade input { flex: 1; accent-color: var(--sol); }
+  .rodape { text-align: center; color: var(--suave); font-size: .85rem; margin-top: 18px; }
+  .rodape a { color: var(--suave); }
+  @media (prefers-reduced-motion: reduce) { .peca { transition: none; } .robo.batida, .festa { animation: none; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <h1>Robô <span>Programador</span></h1>
+    <div class="niveis" role="group" aria-label="Nível">
+      <button type="button" data-nivel="facil" aria-pressed="true">Fácil</button>
+      <button type="button" data-nivel="medio" aria-pressed="false">Médio</button>
+      <button type="button" data-nivel="dificil" aria-pressed="false">Difícil</button>
+    </div>
+    <div class="placar" aria-live="polite">
+      <span>Acertos seguidos <b id="seguidos">0</b></span>
+      <span>Total de acertos <b id="total">0</b></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="tabuleiro-area" aria-label="Malha do robô">
+      <div class="tabuleiro" id="tabuleiro"></div>
+    </section>
+
+    <section class="programa" aria-label="Programa do robô">
+      <div class="legenda">
+        <b>F</b><span>anda 1 quadrado para a frente</span>
+        <b>D</b><span>vira para a direita</span>
+        <b>E</b><span>vira para a esquerda</span>
+        <b>P</b><span>pega a caixa (ou solta, se já estiver com ela)</span>
+        <b>3F</b><span>repete: o mesmo que FFF</span>
+      </div>
+      <textarea id="codigo" spellcheck="false" autocomplete="off" aria-label="Comandos do robô" placeholder="FFDFP…"></textarea>
+      <div class="teclado" aria-label="Teclado de comandos">
+        <button type="button" class="cmd" data-t="F">F</button>
+        <button type="button" class="cmd" data-t="D">D</button>
+        <button type="button" class="cmd" data-t="E">E</button>
+        <button type="button" class="cmd" data-t="P">P</button>
+        <button type="button" data-t="2">2</button>
+        <button type="button" data-t="3">3</button>
+        <button type="button" data-t="4">4</button>
+        <button type="button" data-t="5">5</button>
+        <button type="button" data-t="6">6</button>
+        <button type="button" data-t="7">7</button>
+        <button type="button" id="apagar" aria-label="Apagar o último">⌫</button>
+        <button type="button" id="limpar">Limpar</button>
+      </div>
+      <div class="acoes">
+        <button type="button" class="ir" id="ir">IR!</button>
+        <button type="button" id="reiniciar">↺ Voltar ao início</button>
+        <button type="button" id="novo">🎲 Novo desafio</button>
+      </div>
+      <label class="velocidade">Velocidade <input type="range" id="velocidade" min="1" max="5" value="3" aria-label="Velocidade do robô"></label>
+      <div class="fita" id="fita" aria-hidden="true"></div>
+      <div class="mensagem" id="mensagem" role="status"></div>
+    </section>
+  </div>
+  <p class="rodape">Feito por Tony Costa · <a href="https://costatony79.github.io/">outros apps</a></p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const NIVEIS = {
+    facil:   { n: 5, paredes: 0 },
+    medio:   { n: 7, paredes: 7 },
+    dificil: { n: 9, paredes: 16 }
+  };
+  // direções: 0 = cima, 1 = direita, 2 = baixo, 3 = esquerda
+  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+  const NOME_DIR = ["para cima", "para a direita", "para baixo", "para a esquerda"];
+
+  const ler = (k, p) => { try { const v = localStorage.getItem("robo." + k); return v === null ? p : JSON.parse(v); } catch (e) { return p; } };
+  const guardar = (k, v) => { try { localStorage.setItem("robo." + k, JSON.stringify(v)); } catch (e) {} };
+
+  let nivel = ler("nivel", "facil"); if (!NIVEIS[nivel]) nivel = "facil";
+  let seguidos = 0, total = ler("total", 0);
+  let desafio = null;           // { n, paredes:Set, robo:{x,y,d}, caixa:{x,y}, destino:{x,y}, minimo }
+  let estado = null;            // posição atual durante a execução
+  let rodando = false, cancelar = false;
+
+  // ---------- som ----------
+  let audio = null;
+  function tom(f, d = .1, tipo = "triangle", v = .15) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = tipo; o.frequency.value = f;
+      g.gain.setValueAtTime(v, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d);
+      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + d);
+    } catch (e) {}
+  }
+
+  // ---------- sorteio de um desafio que tenha solução ----------
+  const chave = (x, y) => x + "," + y;
+  const sortear = (n) => Math.floor(Math.random() * n);
+  function caminhoExiste(n, paredes, a, b) {
+    const vistos = new Set([chave(a.x, a.y)]), fila = [a];
+    while (fila.length) {
+      const p = fila.shift();
+      if (p.x === b.x && p.y === b.y) return true;
+      for (let d = 0; d < 4; d++) {
+        const x = p.x + DX[d], y = p.y + DY[d], k = chave(x, y);
+        if (x < 0 || y < 0 || x >= n || y >= n || paredes.has(k) || vistos.has(k)) continue;
+        vistos.add(k); fila.push({ x, y });
+      }
+    }
+    return false;
+  }
+  // menor número de comandos (busca em largura sobre posição, direção e se já pegou a caixa)
+  function menorPrograma(d) {
+    const ini = [d.robo.x, d.robo.y, d.robo.d, 0], k = (s) => s.join(",");
+    const vistos = new Map([[k(ini), 0]]), fila = [ini];
+    while (fila.length) {
+      const s = fila.shift(), passos = vistos.get(k(s)), [x, y, dir, fase] = s;
+      const prox = [];
+      const fx = x + DX[dir], fy = y + DY[dir];
+      if (fx >= 0 && fy >= 0 && fx < d.n && fy < d.n && !d.paredes.has(chave(fx, fy))) prox.push([fx, fy, dir, fase]);
+      prox.push([x, y, (dir + 1) % 4, fase], [x, y, (dir + 3) % 4, fase]);
+      if (fase === 0 && x === d.caixa.x && y === d.caixa.y) prox.push([x, y, dir, 1]);
+      if (fase === 1 && x === d.destino.x && y === d.destino.y) return passos + 1;
+      for (const t of prox) if (!vistos.has(k(t))) { vistos.set(k(t), passos + 1); fila.push(t); }
+    }
+    return null;
+  }
+  function novoDesafio() {
+    const { n, paredes: qtd } = NIVEIS[nivel];
+    for (let tentativa = 0; tentativa < 500; tentativa++) {
+      const paredes = new Set();
+      while (paredes.size < qtd) paredes.add(chave(sortear(n), sortear(n)));
+      const livre = () => { let p; do { p = { x: sortear(n), y: sortear(n) }; } while (paredes.has(chave(p.x, p.y))); return p; };
+      const robo = livre(), caixa = livre(), destino = livre();
+      const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+      const minimo = Math.max(2, Math.floor(n / 2));
+      if (dist(robo, caixa) < minimo || dist(caixa, destino) < minimo || dist(robo, destino) < 1) continue;
+      if (!caminhoExiste(n, paredes, robo, caixa) || !caminhoExiste(n, paredes, caixa, destino)) continue;
+      robo.d = sortear(4);
+      const d = { n, paredes, robo, caixa, destino };
+      d.minimo = menorPrograma(d);
+      if (d.minimo === null) continue;
+      return d;
+    }
+    return null;
+  }
+
+  // ---------- desenho ----------
+  const SVG_ROBO = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <polygon points="50,2 62,16 38,16" fill="#ffc93c"/>
+    <line x1="50" y1="16" x2="50" y2="24" stroke="#2b3a5c" stroke-width="4"/>
+    <rect x="22" y="22" width="56" height="44" rx="12" fill="#6ea8ff" stroke="#2b3a5c" stroke-width="4"/>
+    <circle cx="39" cy="40" r="7" fill="#fff"/><circle cx="61" cy="40" r="7" fill="#fff"/>
+    <circle cx="39" cy="38" r="3.5" fill="#14213d"/><circle cx="61" cy="38" r="3.5" fill="#14213d"/>
+    <rect x="38" y="53" width="24" height="5" rx="2.5" fill="#14213d"/>
+    <rect x="16" y="66" width="68" height="24" rx="8" fill="#4a7fd6" stroke="#2b3a5c" stroke-width="4"/>
+    <circle cx="30" cy="90" r="6" fill="#2b3a5c"/><circle cx="70" cy="90" r="6" fill="#2b3a5c"/></svg>`;
+  const SVG_CAIXA = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="14" y="14" width="72" height="72" rx="6" fill="#c8853b" stroke="#7a4a1a" stroke-width="5"/>
+    <path d="M14 14 L86 86 M86 14 L14 86" stroke="#9a5e25" stroke-width="6"/>
+    <rect x="14" y="14" width="72" height="72" rx="6" fill="none" stroke="#7a4a1a" stroke-width="5"/></svg>`;
+  const SVG_BANDEIRA = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <line x1="34" y1="18" x2="34" y2="84" stroke="#1d6b42" stroke-width="6" stroke-linecap="round"/>
+    <path d="M37 20 L74 32 L37 46 Z" fill="#2fbf71"/></svg>`;
+
+  let elRobo, elCaixa, anguloRobo = 0;
+  function desenharTabuleiro() {
+    const t = $("tabuleiro"), n = desafio.n;
+    t.innerHTML = "";
+    t.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const c = document.createElement("div");
+      c.className = "celula" + ((x + y) % 2 ? " alt" : "");
+      c.dataset.x = x; c.dataset.y = y;
+      if (desafio.paredes.has(chave(x, y))) c.classList.add("parede");
+      if (x === desafio.destino.x && y === desafio.destino.y) c.classList.add("destino");
+      if (x === desafio.robo.x && y === desafio.robo.y) c.classList.add("inicio");
+      t.appendChild(c);
+    }
+    const band = document.createElement("div"); band.className = "peca bandeira"; band.innerHTML = SVG_BANDEIRA;
+    posicionar(band, desafio.destino.x, desafio.destino.y, 1); band.style.opacity = ".9"; t.appendChild(band);
+    elCaixa = document.createElement("div"); elCaixa.className = "peca caixa"; elCaixa.innerHTML = SVG_CAIXA; t.appendChild(elCaixa);
+    elRobo = document.createElement("div"); elRobo.className = "peca robo"; elRobo.innerHTML = SVG_ROBO; t.appendChild(elRobo);
+  }
+  function posicionar(el, x, y, escala = 1) {
+    const n = desafio.n, lado = 100 / n;
+    el.style.width = el.style.height = (lado * escala) + "%";
+    el.style.left = (x * lado + lado * (1 - escala) / 2) + "%";
+    el.style.top = (y * lado + lado * (1 - escala) / 2) + "%";
+  }
+  function mostrarEstado(semAnimacao) {
+    if (semAnimacao) { elRobo.style.transition = elCaixa.style.transition = "none"; }
+    posicionar(elRobo, estado.x, estado.y, .92);
+    elRobo.style.transform = `rotate(${anguloRobo}deg)`;
+    if (estado.carregando) { posicionar(elCaixa, estado.x, estado.y, .92); elCaixa.classList.add("carregada"); }
+    else { posicionar(elCaixa, estado.cx, estado.cy, .8); elCaixa.classList.remove("carregada"); }
+    if (semAnimacao) { void elRobo.offsetWidth; elRobo.style.transition = elCaixa.style.transition = ""; }
+  }
+  function voltarAoInicio() {
+    estado = { x: desafio.robo.x, y: desafio.robo.y, d: desafio.robo.d, cx: desafio.caixa.x, cy: desafio.caixa.y, carregando: false };
+    anguloRobo = desafio.robo.d * 90;
+    elRobo.classList.remove("batida", "festa");
+    mostrarEstado(true);
+  }
+
+  // ---------- leitura dos comandos ----------
+  // Aceita F, D, E, P (maiúsculas ou minúsculas), número antes do comando para repetir (3F),
+  // e ignora espaços, vírgulas, ponto e vírgula e quebras de linha.
+  function interpretar(texto) {
+    const itens = [];   // { c: "F", rotulo: "3F", origem: índice do item escrito }
+    let escrito = 0, i = 0;
+    const limpo = texto.replace(/[,;]/g, " ");
+    while (i < limpo.length) {
+      const ch = limpo[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      let num = "";
+      while (i < limpo.length && /\d/.test(limpo[i])) num += limpo[i++];
+      while (i < limpo.length && /\s/.test(limpo[i])) i++;
+      const letra = (limpo[i] || "").toUpperCase();
+      if (!letra) return { erro: `O número ${num} precisa vir antes de um comando, como ${num}F.` };
+      if (!"FDEP".includes(letra)) return { erro: `"${limpo[i]}" não é um comando. Use só F, D, E e P.` };
+      i++;
+      const vezes = num ? parseInt(num, 10) : 1;
+      if (vezes < 1) return { erro: `${num}${letra}: o número precisa ser 1 ou mais.` };
+      if (vezes > 30) return { erro: `${num}${letra}: use no máximo 30 repetições.` };
+      for (let k = 0; k < vezes; k++) itens.push({ c: letra, origem: escrito });
+      escrito++;
+      if (itens.length > 300) return { erro: "Programa muito longo: no máximo 300 comandos." };
+    }
+    return { itens, escritos: escrito };
+  }
+
+  // ---------- execução ----------
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  function tempoPasso() { return [0, 650, 480, 340, 220, 110][Number($("velocidade").value)] || 340; }
+  function mensagem(txt, tipo) { const m = $("mensagem"); m.textContent = txt; m.className = "mensagem" + (tipo ? " " + tipo : ""); }
+  function desenharFita(itens) {
+    const f = $("fita"); f.innerHTML = "";
+    itens.forEach((it) => { const s = document.createElement("span"); s.textContent = it.c; f.appendChild(s); });
+  }
+  function bloquear(sim) {
+    rodando = sim;
+    ["ir", "novo", "codigo", "limpar", "apagar"].forEach((id) => { $(id).disabled = sim; });
+    document.querySelectorAll(".teclado button, .niveis button").forEach((b) => { b.disabled = sim; });
+    $("reiniciar").textContent = sim ? "■ Parar" : "↺ Voltar ao início";
+  }
+
+  async function executar() {
+    if (rodando) return;
+    const prog = interpretar($("codigo").value);
+    if (prog.erro) { $("fita").innerHTML = ""; mensagem(prog.erro, "erro"); tom(220, .25, "sawtooth", .08); return; }
+    if (!prog.itens.length) { $("fita").innerHTML = ""; mensagem("Escreva os comandos do robô e aperte IR!", "erro"); $("codigo").focus(); return; }
+    voltarAoInicio();
+    desenharFita(prog.itens);
+    const fita = $("fita").children;
+    bloquear(true); cancelar = false;
+    mensagem("O robô está executando o programa…");
+    await espera(250);
+    let resultado = null;
+    for (let i = 0; i < prog.itens.length; i++) {
+      if (cancelar) { resultado = { parou: true }; break; }
+      const c = prog.itens[i].c;
+      fita[i].classList.add("atual");
+      if (c === "D" || c === "E") {
+        estado.d = (estado.d + (c === "D" ? 1 : 3)) % 4; anguloRobo += c === "D" ? 90 : -90;
+        tom(520, .06);
+      } else if (c === "F") {
+        const x = estado.x + DX[estado.d], y = estado.y + DY[estado.d];
+        if (x < 0 || y < 0 || x >= desafio.n || y >= desafio.n) { resultado = { erro: `O comando nº ${i + 1} (F) faria o robô sair da malha.`, i }; }
+        else if (desafio.paredes.has(chave(x, y))) { resultado = { erro: `O comando nº ${i + 1} (F) bateu na parede.`, i }; }
+        else { estado.x = x; estado.y = y; tom(420, .05, "square", .06); }
+      } else if (c === "P") {
+        if (estado.carregando) {
+          estado.carregando = false; estado.cx = estado.x; estado.cy = estado.y; tom(330, .1);
+          if (estado.x === desafio.destino.x && estado.y === desafio.destino.y) {
+            mostrarEstado(); fita[i].classList.remove("atual"); fita[i].classList.add("feito");
+            resultado = { venceu: true, usados: i + 1, sobraram: prog.itens.length - i - 1 }; break;
+          }
+        } else if (estado.x === estado.cx && estado.y === estado.cy) { estado.carregando = true; tom(660, .1); }
+        else resultado = { erro: `O comando nº ${i + 1} (P) foi usado onde não há caixa para pegar.`, i };
+      }
+      if (resultado && resultado.erro) {
+        fita[i].classList.remove("atual"); fita[i].classList.add("erro");
+        elRobo.classList.remove("batida"); void elRobo.offsetWidth; elRobo.classList.add("batida");
+        tom(160, .35, "sawtooth", .12);
+        break;
+      }
+      mostrarEstado();
+      await espera(tempoPasso());
+      fita[i].classList.remove("atual"); fita[i].classList.add("feito");
+    }
+    bloquear(false);
+    if (!resultado) {
+      if (estado.cx === desafio.destino.x && estado.cy === desafio.destino.y && !estado.carregando) resultado = { venceu: true, usados: prog.itens.length, sobraram: 0 };
+      else if (estado.carregando) resultado = { fim: "O robô está com a caixa, mas ainda não a soltou no destino. Use P no quadrado da bandeira." };
+      else resultado = { fim: "Os comandos acabaram e a caixa ainda não chegou ao destino. Ajuste o programa e tente de novo!" };
+    }
+    if (resultado.parou) { mensagem("Programa parado."); voltarAoInicio(); return; }
+    if (resultado.erro) { mensagem(resultado.erro + " Corrija e aperte IR! de novo.", "erro"); seguidos = 0; atualizarPlacar(); return; }
+    if (resultado.fim) { mensagem(resultado.fim, "erro"); seguidos = 0; atualizarPlacar(); return; }
+    // venceu
+    seguidos++; total++; guardar("total", total); atualizarPlacar();
+    elRobo.classList.add("festa");
+    [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => tom(f, .22), k * 130));
+    let txt = `🎉 Muito bem! A caixa chegou ao destino com ${resultado.usados} comandos.`;
+    if (resultado.usados > desafio.minimo) txt += ` Desafio extra: dá para fazer com ${desafio.minimo}.`;
+    else txt += " Esse é o menor programa possível! 🏆";
+    if (resultado.sobraram) txt += ` (${resultado.sobraram} comando${resultado.sobraram > 1 ? "s" : ""} no fim nem precisaram ser usados.)`;
+    mensagem(txt, "ok");
+  }
+
+  function atualizarPlacar() { $("seguidos").textContent = seguidos; $("total").textContent = total; }
+
+  function iniciar() {
+    desafio = novoDesafio();
+    desenharTabuleiro();
+    voltarAoInicio();
+    $("fita").innerHTML = "";
+    $("codigo").value = "";
+    mensagem(`O robô está olhando ${NOME_DIR[desafio.robo.d]}. Leve a caixa até a bandeira!`);
+    document.querySelectorAll(".niveis button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nivel === nivel)));
+  }
+
+  // ---------- eventos ----------
+  $("ir").addEventListener("click", executar);
+  $("reiniciar").addEventListener("click", () => {
+    if (rodando) { cancelar = true; return; }
+    voltarAoInicio(); $("fita").innerHTML = ""; mensagem(`O robô voltou ao início, olhando ${NOME_DIR[desafio.robo.d]}.`);
+  });
+  $("novo").addEventListener("click", () => { iniciar(); $("codigo").focus(); });
+  $("limpar").addEventListener("click", () => { $("codigo").value = ""; $("codigo").focus(); });
+  $("apagar").addEventListener("click", () => { const c = $("codigo"); c.value = c.value.replace(/\s*\S$/, ""); c.focus(); });
+  document.querySelectorAll(".teclado button[data-t]").forEach((b) => b.addEventListener("click", () => {
+    const c = $("codigo"); c.value += b.dataset.t; c.focus(); c.setSelectionRange(c.value.length, c.value.length);
+  }));
+  $("codigo").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey || !e.shiftKey)) { e.preventDefault(); executar(); }
+  });
+  document.querySelectorAll(".niveis button").forEach((b) => b.addEventListener("click", () => {
+    if (rodando) return;
+    nivel = b.dataset.nivel; guardar("nivel", nivel); seguidos = 0; atualizarPlacar(); iniciar();
+  }));
+
+  atualizarPlacar();
+  iniciar();
+})();
+</script>
+</body>
+</html>
