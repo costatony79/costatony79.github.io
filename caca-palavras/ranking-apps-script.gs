@@ -14,8 +14,26 @@ const NIVEIS = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' };
 const TEMPO_MINIMO = 10;   // segundos: tempos menores são descartados
 const TEMPO_MAXIMO = 7200; // 2 horas
 
+// Funciona colado dentro de uma planilha (Extensões > Apps Script) ou como projeto
+// avulso em script.google.com: nesse caso, cria a planilha "Ranking Caça-palavras" no seu Drive.
+function planilha_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PLANILHA');
+  if (id) return SpreadsheetApp.openById(id);
+  const p = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create('Ranking Caça-palavras');
+  props.setProperty('PLANILHA', p.getId());
+  return p;
+}
+
+// Rode esta função uma vez pelo editor (botão Executar) para criar a planilha e ver o endereço dela.
+function prepararPlanilha() {
+  const p = planilha_();
+  aba_();
+  Logger.log('Planilha do ranking: ' + p.getUrl());
+}
+
 function aba_() {
-  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  const planilha = planilha_();
   let aba = planilha.getSheetByName(ABA);
   if (!aba) {
     aba = planilha.insertSheet(ABA);
