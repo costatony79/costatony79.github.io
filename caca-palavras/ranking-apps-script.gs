@@ -5,6 +5,8 @@
  */
 
 const ABA = 'Ranking';
+// Planilha "Ranking Caça-palavras" do professor Tony
+const PLANILHA_ID = '1nZpHu40keyHrFbHJv2gwc88TZizfHGlG2Cj5PAPq8nw';
 const TEMAS = {
   animais: 'Animais', alimentos: 'Alimentos e cozinha', corpo: 'Corpo humano e saúde',
   natureza: 'Natureza e espaço', geografia: 'Geografia', casa: 'Casa e escola',
@@ -18,7 +20,7 @@ const TEMPO_MAXIMO = 7200; // 2 horas
 // avulso em script.google.com: nesse caso, cria a planilha "Ranking Caça-palavras" no seu Drive.
 function planilha_() {
   const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('PLANILHA');
+  const id = PLANILHA_ID || props.getProperty('PLANILHA');
   if (id) return SpreadsheetApp.openById(id);
   const p = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create('Ranking Caça-palavras');
   props.setProperty('PLANILHA', p.getId());
