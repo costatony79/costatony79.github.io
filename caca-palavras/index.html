@@ -142,6 +142,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #rank li.eu{background:var(--acc);color:#fff}
 #rank li span:first-child{text-align:center}
 #rank li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fim .obs{font-size:15px;color:var(--muted);margin:-8px 0 14px}
 #rank .vazio{color:var(--muted);font-weight:700;text-align:center}
 #confete{position:fixed;inset:0;pointer-events:none;z-index:11}
 </style>
@@ -154,6 +155,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <h3 id="rankTit">Ranking</h3>
       <form id="rankNome" class="hide"><input id="rankInput" maxlength="30" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome para o ranking"><button class="b1" type="submit">Salvar</button></form>
       <ol id="rank"></ol>
+      <p id="rankObs" class="obs"></p>
     </div>
     <div class="botoes">
       <button class="b1" id="deNovo">Jogar de novo</button>
@@ -414,38 +416,64 @@ tab.addEventListener('pointerup', solta);
 tab.addEventListener('pointercancel', () => { arrastando=false; pendente=null; desenhaSel(null); });
 
 // ---------- fim ----------
+// Endereço do ranking da turma (app da web da planilha do Google, termina em /exec).
+// Vazio: o ranking fica só neste navegador.
+const RANK_URL = '';
 const CHAVE = 'cacapalavras-ranking-v2';
 function lerRank(){ try{ return JSON.parse(localStorage.getItem(CHAVE)) || {}; }catch(_){ return {}; } }
 function gravarRank(r){ try{ localStorage.setItem(CHAVE, JSON.stringify(r)); }catch(_){} }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let meuId = null;
-function salvaNoRank(nome){
+let meuId = null, meuNome = '', pedido = 0;
+const usaTurma = () => RANK_URL && S.tema !== 'minhas';
+function rankLocal(){ return lerRank()[S.tema+'|'+S.nivel] || []; }
+function salvaLocal(nome){
   const r = lerRank(), k = S.tema+'|'+S.nivel, l = r[k] || [];
-  meuId = Date.now() + '-' + Math.random().toString(36).slice(2,6);
   l.push({id:meuId, n:nome, s:S.seg, d:new Date().toLocaleDateString('pt-BR')});
   l.sort((a,b) => a.s - b.s);
   r[k] = l.slice(0, 10); gravarRank(r);
 }
-function mostraRank(){
-  const l = lerRank()[S.tema+'|'+S.nivel] || [];
-  $('rankTit').textContent = `Mais rápidos · ${nomeTema()} · ${NIVEIS[S.nivel].nome}`;
+async function rankTurma(envio){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try{
+    const r = envio
+      ? await fetch(RANK_URL, {method:'POST', body:JSON.stringify(envio), signal:ctl.signal})
+      : await fetch(`${RANK_URL}?tema=${encodeURIComponent(S.tema)}&nivel=${encodeURIComponent(S.nivel)}`, {signal:ctl.signal});
+    const d = await r.json();
+    return d && d.ok && Array.isArray(d.top) ? d.top : null;
+  }catch(_){ return null; }
+  finally{ clearTimeout(t); }
+}
+function desenhaRank(l, onde){
+  $('rankTit').textContent = `${onde} · ${nomeTema()} · ${NIVEIS[S.nivel].nome}`;
   const med = ['🥇','🥈','🥉'];
   $('rank').innerHTML = l.length
-    ? l.map((x,i) => `<li class="${x.id===meuId?'eu':''}"><span>${med[i]||(i+1)+'º'}</span><span>${esc(x.n)}</span><span>${mmss(x.s)}</span></li>`).join('')
+    ? l.map((x,i) => `<li class="${x.id===meuId?'eu':''}"><span>${med[i]||(i+1)+'º'}</span><span>${esc(x.n)}</span><span>${mmss(Number(x.s)||0)}</span></li>`).join('')
     : '<li class="vazio">Ninguém no ranking ainda. Seja o primeiro!</li>';
-  const fora = meuId && !l.some(x=>x.id===meuId);
-  return fora;
+  $('rankObs').textContent = '';
+  if(meuId && !l.some(x=>x.id===meuId)) $('rankObs').textContent = 'Desta vez você não entrou no top 10. Tente de novo para ser mais rápido!';
+}
+async function atualizaRank(envio){
+  const n = ++pedido;
+  if(!usaTurma()){ desenhaRank(rankLocal(), 'Mais rápidos deste Chromebook'); return; }
+  $('rankTit').textContent = `Ranking da turma · ${nomeTema()} · ${NIVEIS[S.nivel].nome}`;
+  $('rank').innerHTML = '<li class="vazio">Carregando o ranking da turma…</li>'; $('rankObs').textContent = '';
+  const top = await rankTurma(envio);
+  if(n !== pedido) return;
+  if(top) desenhaRank(top, 'Ranking da turma');
+  else { desenhaRank(rankLocal(), 'Mais rápidos deste Chromebook'); $('rankObs').textContent = 'Sem conexão com o ranking da turma agora. ' + $('rankObs').textContent; }
+}
+function registra(nome){
+  meuNome = nome;
+  meuId = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  salvaLocal(nome);
+  atualizaRank(usaTurma() ? {id:meuId, n:nome, tema:S.tema, nivel:S.nivel, s:S.seg} : null);
 }
 $('rankNome').addEventListener('submit', e => {
   e.preventDefault();
   const nome = $('rankInput').value.trim(); if(!nome) { $('rankInput').focus(); return; }
   $('nomeAluno').value = nome;
-  salvaNoRank(nome); $('rankNome').classList.add('hide'); posRank();
+  $('rankNome').classList.add('hide'); registra(nome);
 });
-function posRank(){
-  const fora = mostraRank();
-  if(fora) $('fimTxt').textContent += ' Desta vez não entrou no top 10. Tente de novo para ser mais rápido!';
-}
 function venceu(){
   S.fim = true; clearInterval(relogio); tique();
   const nome = $('nomeAluno').value.trim();
@@ -458,9 +486,9 @@ function venceu(){
   $('rankNome').classList.add('hide');
   if(!S.revel && !S.salvo){
     S.salvo = true;
-    if(nome){ salvaNoRank(nome); posRank(); }
-    else { $('rankNome').classList.remove('hide'); $('rankInput').value=''; mostraRank(); $('fimTxt').textContent += ' Digite seu nome para entrar no ranking.'; }
-  } else mostraRank();
+    if(nome) registra(nome);
+    else { $('rankNome').classList.remove('hide'); $('rankInput').value=''; atualizaRank(null); $('fimTxt').textContent += ' Digite seu nome para entrar no ranking.'; }
+  } else atualizaRank(null);
   setTimeout(() => { $('fim').classList.remove('hide'); if(!$('rankNome').classList.contains('hide')) $('rankInput').focus(); else $('deNovo').focus(); if(!S.revel) confete(); }, 450);
 }
 let armado = false, tArm;
