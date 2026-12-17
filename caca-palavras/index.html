@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Caça-palavras</title>
-<meta name="claude:search" content="Jogo de caça-palavras para crianças do 5º ano. O aluno escolhe um tema (corpo humano, espaço, geometria, Roraima, gêneros literários, Natal e outros) e um nível: fácil, médio ou difícil, em que as palavras podem estar de trás para frente e na diagonal. Arraste o dedo ou o mouse sobre as letras para marcar cada palavra encontrada.">
+<meta name="claude:search" content="Jogo de caça-palavras para crianças do 5º ano, com ranking dos mais rápidos. O aluno escolhe um tema (corpo humano, espaço, geometria, Roraima, gêneros literários, Natal e outros) e um nível: fácil, médio ou difícil, em que as palavras podem estar de trás para frente e na diagonal. Arraste o dedo ou o mouse sobre as letras para marcar cada palavra encontrada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -129,10 +129,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 <style>
 #fim{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:16px;z-index:10}
-#fim .caixa{background:var(--card);border-radius:28px;padding:28px;max-width:460px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#fim .caixa{background:var(--card);border-radius:28px;padding:24px;max-width:480px;width:100%;max-height:calc(100vh - 32px);overflow:auto;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
 #fim h2{font-size:44px;color:var(--acc)}
 #fim p{font-size:18px;font-weight:700}
 #fim .botoes{justify-content:center}
+#fim h3{font-size:24px;margin:14px 0 8px}
+#rankNome{display:flex;gap:8px;justify-content:center;margin:0 0 6px}
+#rankNome input{font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:3px solid var(--ink);background:var(--card);color:var(--ink);width:200px}
+#rank{list-style:none;margin:0 0 16px;padding:0;text-align:left}
+#rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;font-weight:800}
+#rank li:nth-child(odd){background:var(--soft)}
+#rank li.eu{background:var(--acc);color:#fff}
+#rank li span:first-child{text-align:center}
+#rank li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rank .vazio{color:var(--muted);font-weight:700;text-align:center}
 #confete{position:fixed;inset:0;pointer-events:none;z-index:11}
 </style>
 
@@ -140,6 +150,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="caixa">
     <h2 id="fimTit">Parabéns!</h2>
     <p id="fimTxt"></p>
+    <div id="rankBloco">
+      <h3 id="rankTit">Ranking</h3>
+      <form id="rankNome" class="hide"><input id="rankInput" maxlength="30" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome para o ranking"><button class="b1" type="submit">Salvar</button></form>
+      <ol id="rank"></ol>
+    </div>
     <div class="botoes">
       <button class="b1" id="deNovo">Jogar de novo</button>
       <button class="b2" id="outro">Outro tema</button>
@@ -387,15 +402,54 @@ tab.addEventListener('pointerup', solta);
 tab.addEventListener('pointercancel', () => { arrastando=false; pendente=null; desenhaSel(null); });
 
 // ---------- fim ----------
+const CHAVE = 'cacapalavras-ranking-v1';
+function lerRank(){ try{ return JSON.parse(localStorage.getItem(CHAVE)) || {}; }catch(_){ return {}; } }
+function gravarRank(r){ try{ localStorage.setItem(CHAVE, JSON.stringify(r)); }catch(_){} }
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let meuId = null;
+function salvaNoRank(nome){
+  const r = lerRank(), k = S.tema+'|'+S.nivel, l = r[k] || [];
+  meuId = Date.now() + '-' + Math.random().toString(36).slice(2,6);
+  l.push({id:meuId, n:nome, s:S.seg, d:new Date().toLocaleDateString('pt-BR')});
+  l.sort((a,b) => a.s - b.s);
+  r[k] = l.slice(0, 10); gravarRank(r);
+}
+function mostraRank(){
+  const l = lerRank()[S.tema+'|'+S.nivel] || [];
+  $('rankTit').textContent = `Mais rápidos · ${nomeTema()} · ${NIVEIS[S.nivel].nome}`;
+  const med = ['🥇','🥈','🥉'];
+  $('rank').innerHTML = l.length
+    ? l.map((x,i) => `<li class="${x.id===meuId?'eu':''}"><span>${med[i]||(i+1)+'º'}</span><span>${esc(x.n)}</span><span>${mmss(x.s)}</span></li>`).join('')
+    : '<li class="vazio">Ninguém no ranking ainda. Seja o primeiro!</li>';
+  const fora = meuId && !l.some(x=>x.id===meuId);
+  return fora;
+}
+$('rankNome').addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = $('rankInput').value.trim(); if(!nome) { $('rankInput').focus(); return; }
+  $('nomeAluno').value = nome;
+  salvaNoRank(nome); $('rankNome').classList.add('hide'); posRank();
+});
+function posRank(){
+  const fora = mostraRank();
+  if(fora) $('fimTxt').textContent += ' Desta vez não entrou no top 10. Tente de novo para ser mais rápido!';
+}
 function venceu(){
   S.fim = true; clearInterval(relogio); tique();
   const nome = $('nomeAluno').value.trim();
   const achadas = S.pal.filter(p=>p.achou).length;
+  meuId = null;
   $('fimTit').textContent = S.revel ? 'Fim de jogo' : (nome ? `Parabéns, ${nome}!` : 'Parabéns!');
   $('fimTxt').textContent = S.revel
-    ? `Você encontrou ${achadas} de ${S.pal.length} palavras. Que tal tentar de novo?`
+    ? `Você encontrou ${achadas} de ${S.pal.length} palavras. Como as respostas foram mostradas, esta partida não entra no ranking.`
     : `Você encontrou as ${S.pal.length} palavras do tema ${nomeTema()} no nível ${NIVEIS[S.nivel].nome} em ${mmss(S.seg)}.`;
-  setTimeout(() => { $('fim').classList.remove('hide'); $('deNovo').focus(); if(!S.revel) confete(); }, 450);
+  $('rankNome').classList.add('hide');
+  if(!S.revel && !S.salvo){
+    S.salvo = true;
+    if(nome){ salvaNoRank(nome); posRank(); }
+    else { $('rankNome').classList.remove('hide'); $('rankInput').value=''; mostraRank(); $('fimTxt').textContent += ' Digite seu nome para entrar no ranking.'; }
+  } else mostraRank();
+  setTimeout(() => { $('fim').classList.remove('hide'); if(!$('rankNome').classList.contains('hide')) $('rankInput').focus(); else $('deNovo').focus(); if(!S.revel) confete(); }, 450);
 }
 let armado = false, tArm;
 $('respostas').addEventListener('click', () => {
@@ -406,7 +460,7 @@ $('respostas').addEventListener('click', () => {
   desenhaFixas(); atualizaLista();
   $('respostas').textContent = 'Respostas mostradas'; $('respostas').disabled = true;
   S.fim = true; clearInterval(relogio);
-  $('msg').style.color='var(--muted)'; $('msg').textContent = 'As palavras que faltavam estão marcadas com traço cinza.';
+  $('msg').style.color='var(--muted)'; $('msg').textContent = 'As palavras que faltavam estão marcadas com traço cinza. Esta partida não entra no ranking.';
 });
 $('nova').addEventListener('click', novaPartida);
 $('deNovo').addEventListener('click', novaPartida);
