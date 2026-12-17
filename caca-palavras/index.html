@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caça-palavras</title>
+<meta name="claude:search" content="Jogo de caça-palavras para crianças do 5º ano. O aluno escolhe um tema (corpo humano, espaço, geometria, Roraima, gêneros literários, Natal e outros) e um nível: fácil, médio ou difícil, em que as palavras podem estar de trás para frente e na diagonal. Arraste o dedo ou o mouse sobre as letras para marcar cada palavra encontrada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#14172b);--ink:light-dark(#1b1f3b,#f3f1ea);--card:light-dark(#ffffff,#22264a);--soft:light-dark(#fff4c7,#2c3160);--muted:light-dark(#4a4f6e,#b9bcd6);--acc:#ff5a5f;--blue:#2f6bff;--ok:#16a34a;--cell:40px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito","Trebuchet MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2","Nunito",sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#inicio{max-width:1100px;margin:0 auto;padding:24px 16px 40px}
+.topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.topo h1{font-size:clamp(38px,6vw,56px);font-weight:800}
+.topo p{margin:4px 0 0;font-weight:700;color:var(--muted)}
+.nome label{display:block;font-weight:800;font-size:14px}
+.nome input{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:3px solid var(--ink);background:var(--card);color:var(--ink);width:240px}
+.bloco{background:var(--card);border-radius:24px;padding:18px;margin-bottom:16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.bloco h2{font-size:26px;margin-bottom:12px}
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tema{background:var(--soft);color:var(--ink);text-align:left;padding:12px 14px;border:3px solid transparent;display:flex;flex-direction:column;gap:2px;min-height:84px}
+.tema b{font-family:"Baloo 2",sans-serif;font-size:20px;line-height:1.1}
+.tema small{color:var(--muted);font-weight:700}
+.tema .ic{font-size:24px;line-height:1}
+.tema[aria-pressed=true]{border-color:var(--acc);background:light-dark(#ffe1e2,#4a2238)}
+#minhas{margin-top:12px}
+#minhas textarea{width:100%;min-height:90px;font:inherit;font-size:16px;padding:10px;border-radius:14px;border:3px solid var(--ink);background:var(--card);color:var(--ink)}
+#minhas small{color:var(--muted);font-weight:700}
+.niveis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nivel{background:var(--soft);color:var(--ink);text-align:left;padding:14px;border:3px solid transparent}
+.nivel b{display:block;font-family:"Baloo 2",sans-serif;font-size:26px}
+.nivel span{font-weight:700;color:var(--muted);font-size:15px}
+.nivel[aria-pressed=true]{border-color:var(--acc);background:light-dark(#ffe1e2,#4a2238)}
+.dots{letter-spacing:2px;color:var(--acc)}
+@media(max-width:640px){.niveis{grid-template-columns:1fr}}
+#jogar{display:block;margin:6px auto 0;font-size:26px;font-family:"Baloo 2",sans-serif;background:var(--acc);color:#fff;padding:10px 48px;border-radius:20px;box-shadow:0 6px 0 #b8383c}
+#jogar:active{transform:translateY(4px);box-shadow:0 2px 0 #b8383c}
+#aviso{text-align:center;font-weight:800;color:var(--acc);min-height:24px;margin-top:8px}
+</style>
+
+<section id="inicio">
+  <div class="topo">
+    <div>
+      <h1>Caça-palavras</h1>
+      <p>Escolha o tema, o nível e bora caçar!</p>
+    </div>
+    <div class="nome"><label for="nomeAluno">Seu nome</label><input id="nomeAluno" maxlength="30" autocomplete="off" placeholder="Digite seu nome"></div>
+  </div>
+  <div class="bloco">
+    <h2>1. Tema</h2>
+    <div class="temas" id="temas"></div>
+    <div id="minhas" class="hide">
+      <label for="listaMinhas"><b>Digite as suas palavras</b> <small>(separe com vírgula ou uma por linha, de 3 a 15 letras)</small></label>
+      <textarea id="listaMinhas" placeholder="Ex.: escola, amigo, recreio, caderno, lápis, professor"></textarea>
+    </div>
+  </div>
+  <div class="bloco">
+    <h2>2. Nível</h2>
+    <div class="niveis" id="niveis"></div>
+  </div>
+  <button id="jogar">Jogar!</button>
+  <div id="aviso" role="status"></div>
+</section>
+
+<style>
+#jogo{max-width:1240px;margin:0 auto;padding:14px 16px 30px}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.barra h2{font-size:clamp(24px,3.4vw,34px);margin-right:auto}
+.chip{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.mesa{display:grid;grid-template-columns:auto minmax(240px,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.mesa{grid-template-columns:minmax(0,1fr)}}
+.moldura{background:var(--card);border-radius:24px;padding:12px;box-shadow:0 6px 0 rgba(0,0,0,.18);justify-self:center}
+#tab{position:relative;display:grid;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#tab .c{width:var(--cell);height:var(--cell);display:grid;place-items:center;font-family:"Nunito",sans-serif;font-weight:800;font-size:calc(var(--cell)*.55);position:relative;z-index:2}
+#tab svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#tab.erro{animation:treme .35s}
+@keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lado{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.lado h3{font-size:22px;margin-bottom:6px}
+.prog{height:14px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+#lista{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+#lista li{background:var(--soft);border-radius:10px;padding:6px 10px;font-weight:800;font-size:17px}
+#lista li.ok{text-decoration:line-through 3px;opacity:.6;background:light-dark(#dcfce7,#1f4030)}
+#lista li.rev{text-decoration:line-through 3px;color:var(--muted)}
+.dica{font-size:14px;color:var(--muted);font-weight:700;margin:0 0 12px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px}
+.b1{background:var(--blue);color:#fff}
+.b2{background:var(--soft);color:var(--ink)}
+#msg{min-height:26px;font-weight:800;margin:0 0 10px}
+</style>
+
+<section id="jogo" class="hide">
+  <div class="barra">
+    <h2 id="titulo">Tema</h2>
+    <span class="chip" id="chipNivel">Fácil</span>
+    <span class="chip">⏱ <span id="tempo">00:00</span></span>
+    <span class="chip"><span id="cont">0/0</span> palavras</span>
+  </div>
+  <div class="mesa">
+    <div class="moldura"><div id="tab"></div></div>
+    <aside class="lado">
+      <h3>Encontre estas palavras</h3>
+      <div class="prog"><i id="barraProg"></i></div>
+      <ul id="lista"></ul>
+      <p class="dica" id="dica"></p>
+      <p id="msg" role="status"></p>
+      <div class="botoes">
+        <button class="b1" id="nova">Nova partida</button>
+        <button class="b2" id="voltar">Trocar tema ou nível</button>
+        <button class="b2" id="respostas">Mostrar respostas</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+#fim{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:16px;z-index:10}
+#fim .caixa{background:var(--card);border-radius:28px;padding:28px;max-width:460px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#fim h2{font-size:44px;color:var(--acc)}
+#fim p{font-size:18px;font-weight:700}
+#fim .botoes{justify-content:center}
+#confete{position:fixed;inset:0;pointer-events:none;z-index:11}
+</style>
+
+<div id="fim" class="hide" role="dialog" aria-modal="true" aria-labelledby="fimTit">
+  <div class="caixa">
+    <h2 id="fimTit">Parabéns!</h2>
+    <p id="fimTxt"></p>
+    <div class="botoes">
+      <button class="b1" id="deNovo">Jogar de novo</button>
+      <button class="b2" id="outro">Outro tema</button>
+    </div>
+  </div>
+</div>
+<canvas id="confete"></canvas>
+
+<script>
+{
+const TEMAS = [
+  {id:'corpo', ic:'🫀', nome:'Corpo humano', p:['Coração','Pulmões','Estômago','Intestino','Cérebro','Nervos','Músculos','Ossos','Esqueleto','Sangue','Rins','Fígado','Veias','Artérias','Pele','Traqueia','Esôfago','Bexiga','Boca','Crânio','Costelas','Neurônio']},
+  {id:'espaco', ic:'🔭', nome:'Espaço e estrelas', p:['Estrela','Planeta','Galáxia','Cometa','Meteoro','Órbita','Telescópio','Luneta','Constelação','Astronauta','Foguete','Satélite','Nebulosa','Eclipse','Lua','Sol','Marte','Júpiter','Saturno','Galileu','Órion','Cruzeiro do Sul']},
+  {id:'geo', ic:'📐', nome:'Geometria', p:['Triângulo','Quadrado','Retângulo','Círculo','Losango','Trapézio','Pentágono','Hexágono','Cubo','Esfera','Cilindro','Cone','Pirâmide','Prisma','Vértice','Aresta','Ângulo','Face','Lado','Reta','Polígono','Simetria']},
+  {id:'oper', ic:'➗', nome:'Operações', p:['Adição','Subtração','Multiplicação','Divisão','Soma','Produto','Quociente','Resto','Dividendo','Divisor','Parcela','Fator','Diferença','Expressão','Parênteses','Colchetes','Chaves','Número','Fração','Dobro','Metade','Tabuada']},
+  {id:'rr', ic:'⛰️', nome:'Roraima', p:['Roraima','Boa Vista','Pacaraima','Bonfim','Caracaraí','Mucajaí','Normandia','Rio Branco','Lavrado','Buriti','Monte Roraima','Tepequém','Macuxi','Wapichana','Yanomami','Amazônia','Caracaranã','Uiramutã','Alto Alegre','Iracema']},
+  {id:'gen', ic:'📚', nome:'Gêneros textuais', p:['Poema','Verso','Estrofe','Rima','Cordel','Sextilha','Mito','Lenda','Fábula','Conto','Crônica','Notícia','Poeta','Autor','Narrador','Personagem','Ciberpoema','Opinião','Argumento','Título','Leitor']},
+  {id:'natal', ic:'🎄', nome:'Natal e fim de ano', p:['Natal','Presépio','Estrela','Sino','Panetone','Presente','Árvore','Guirlanda','Anjo','Rena','Trenó','Ceia','Família','Paz','Alegria','Amor','Vela','Belém','Ano Novo','Festa','Dezembro','Enfeite','Pisca-pisca']},
+  {id:'bichos', ic:'🐆', nome:'Animais da Amazônia', p:['Onça','Arara','Tucano','Preguiça','Boto','Jacaré','Sucuri','Tamanduá','Capivara','Anta','Macaco','Pirarucu','Tartaruga','Papagaio','Gavião','Tatu','Cutia','Paca','Jabuti','Peixe-boi','Ariranha','Harpia']},
+  {id:'logica', ic:'🤖', nome:'Lógica e tecnologia', p:['Algoritmo','Padrão','Sequência','Robô','Código','Programa','Computador','Teclado','Mouse','Tela','Internet','Lógica','Decomposição','Abstração','Cifra','Senha','Dados','Binário','Pixel','Comando','Chromebook']},
+  {id:'mix', ic:'🎲', nome:'Surpresa', p:null},
+  {id:'minhas', ic:'✏️', nome:'Minhas palavras', p:null},
+];
+const NIVEIS = {
+  facil:  {nome:'Fácil',   n:10, qtd:8,  dirs:[[0,1],[1,0]], txt:'10 × 10 · 8 palavras · para a direita e para baixo', dica:'As palavras estão escritas da esquerda para a direita ou de cima para baixo.'},
+  medio:  {nome:'Médio',   n:12, qtd:10, dirs:[[0,1],[1,0],[1,1],[-1,1]], txt:'12 × 12 · 10 palavras · também na diagonal', dica:'Atenção: agora também há palavras na diagonal!'},
+  dificil:{nome:'Difícil', n:15, qtd:14, dirs:[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]], ao:[[0,-1],[-1,0],[-1,-1],[1,-1]], txt:'15 × 15 · 14 palavras · em todas as direções, até de trás para frente', dica:'Cuidado: as palavras podem estar em qualquer direção, inclusive de trás para frente!'},
+};
+const CORES = ['#ff5a5f','#2f6bff','#16a34a','#f59e0b','#a855f7','#06b6d4','#ec4899','#84cc16','#f97316','#0ea5e9','#e11d48','#14b8a6','#8b5cf6','#eab308'];
+const LETRAS = 'AAAAAAEEEEEEOOOOOSSSSRRRRIIIIINNNNDDDMMMUUUTTTCCCLLLPPVVGGHQBFZJX';
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+const sorteia = a => a[Math.floor(Math.random()*a.length)];
+const embaralha = a => {a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let temaSel = null, nivelSel = null, S = null, relogio = null;
+
+// ---------- tela inicial ----------
+$('temas').innerHTML = TEMAS.map(t => {
+  const qt = t.p ? t.p.length + ' palavras' : (t.id==='mix' ? 'mistura de todos' : 'você escreve');
+  return `<button class="tema" data-t="${t.id}" aria-pressed="false"><span class="ic">${t.ic}</span><b>${t.nome}</b><small>${qt}</small></button>`;
+}).join('');
+$('niveis').innerHTML = Object.entries(NIVEIS).map(([k,v],i) =>
+  `<button class="nivel" data-n="${k}" aria-pressed="false"><b>${v.nome} <span class="dots">${'●'.repeat(i+1)}</span></b><span>${v.txt}</span></button>`).join('');
+
+function marcaTema(id){
+  temaSel = id;
+  document.querySelectorAll('.tema').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===id));
+  $('minhas').classList.toggle('hide', id!=='minhas');
+  $('aviso').textContent = '';
+}
+function marcaNivel(id){
+  nivelSel = id;
+  document.querySelectorAll('.nivel').forEach(b => b.setAttribute('aria-pressed', b.dataset.n===id));
+  $('aviso').textContent = '';
+}
+$('temas').addEventListener('click', e => { const b=e.target.closest('.tema'); if(b) marcaTema(b.dataset.t); });
+$('niveis').addEventListener('click', e => { const b=e.target.closest('.nivel'); if(b) marcaNivel(b.dataset.n); });
+
+function palavrasDoTema(id){
+  if(id==='mix') return TEMAS.filter(t=>t.p).flatMap(t=>t.p);
+  if(id==='minhas') return $('listaMinhas').value.split(/[,;\n]+/).map(s=>s.trim()).filter(s=>norm(s).length>=3 && norm(s).length<=15);
+  return TEMAS.find(t=>t.id===id).p;
+}
+
+$('jogar').addEventListener('click', () => {
+  if(!temaSel){ $('aviso').textContent='Escolha um tema primeiro.'; return; }
+  if(!nivelSel){ $('aviso').textContent='Agora escolha o nível: fácil, médio ou difícil.'; return; }
+  const pool = palavrasDoTema(temaSel);
+  if(pool.length < 3){ $('aviso').textContent='Digite pelo menos 3 palavras (de 3 a 15 letras).'; return; }
+  novaPartida();
+});
+
+// ---------- gerador ----------
+function tentaColocar(grade, k, n, dirs){
+  for(let t=0; t<400; t++){
+    const [dr,dc] = sorteia(dirs), L = k.length;
+    const rMin = dr<0 ? L-1 : 0, rMax = dr>0 ? n-L : n-1;
+    const cMin = dc<0 ? L-1 : 0, cMax = dc>0 ? n-L : n-1;
+    if(rMax<rMin || cMax<cMin) continue;
+    const r0 = rMin + Math.floor(Math.random()*(rMax-rMin+1));
+    const c0 = cMin + Math.floor(Math.random()*(cMax-cMin+1));
+    let ok = true;
+    for(let i=0;i<L;i++){ const ch = grade[r0+dr*i][c0+dc*i]; if(ch && ch!==k[i]){ ok=false; break; } }
+    if(!ok) continue;
+    for(let i=0;i<L;i++) grade[r0+dr*i][c0+dc*i] = k[i];
+    return {r0,c0,r1:r0+dr*(L-1),c1:c0+dc*(L-1)};
+  }
+  return null;
+}
+function gerar(pool, N){
+  const vistos = new Set();
+  let base = pool.filter(p => { const k=norm(p); if(k.length<3||k.length>N.n||vistos.has(k)) return false; vistos.add(k); return true; });
+  const curtas = base.filter(p => norm(p).length <= N.n - 2);
+  if(curtas.length >= N.qtd + 4) base = curtas;
+  let melhor = null;
+  for(let tent=0; tent<40; tent++){
+    const grade = Array.from({length:N.n}, () => Array(N.n).fill(''));
+    const pal = [];
+    const cand = embaralha(base).slice(0, N.qtd*3).sort((a,b)=>norm(b).length-norm(a).length);
+    for(const w of cand){
+      if(pal.length >= N.qtd) break;
+      const k = norm(w);
+      if(pal.some(p => p.k.includes(k) || k.includes(p.k))) continue;
+      const pref = N.ao ? (pal.length%2===1 ? N.ao : N.dirs) : [N.dirs[pal.length % N.dirs.length]];
+      const pos = tentaColocar(grade, k, N.n, pref) || tentaColocar(grade, k, N.n, N.dirs);
+      if(pos) pal.push({w, k, ...pos, achou:false, rev:false});
+    }
+    if(!melhor || pal.length > melhor.pal.length) melhor = {grade, pal};
+    if(pal.length >= Math.min(N.qtd, base.length)) break;
+  }
+  for(const row of melhor.grade) for(let c=0;c<row.length;c++) if(!row[c]) row[c] = sorteia(LETRAS);
+  melhor.pal.sort((a,b)=>a.k.localeCompare(b.k));
+  return melhor;
+}
+
+// ---------- partida ----------
+function novaPartida(){
+  const N = NIVEIS[nivelSel];
+  const {grade, pal} = gerar(palavrasDoTema(temaSel), N);
+  S = {tema:temaSel, nivel:nivelSel, grade, pal, linhas:[], t0:Date.now(), seg:0, fim:false, revel:false, cor:0};
+  montaJogo();
+}
+function nomeTema(){ const t=TEMAS.find(t=>t.id===S.tema); return t.nome; }
+function montaJogo(){
+  const N = NIVEIS[S.nivel];
+  $('inicio').classList.add('hide'); $('jogo').classList.remove('hide'); $('fim').classList.add('hide');
+  $('titulo').textContent = nomeTema();
+  $('chipNivel').textContent = N.nome;
+  $('dica').textContent = N.dica + ' Arraste sobre as letras, ou toque na primeira e depois na última.';
+  $('msg').textContent = '';
+  $('respostas').textContent = 'Mostrar respostas'; $('respostas').disabled = false; armado = false;
+  const n = S.grade.length;
+  const tab = $('tab');
+  tab.style.gridTemplateColumns = `repeat(${n}, var(--cell))`;
+  tab.innerHTML = S.grade.flatMap((row,r)=>row.map((ch,c)=>`<div class="c">${ch}</div>`)).join('') +
+    `<svg viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" aria-hidden="true"><g id="gFix"></g><g id="gSel"></g></svg>`;
+  ajustaCelula();
+  desenhaFixas();
+  atualizaLista();
+  clearInterval(relogio);
+  relogio = setInterval(tique, 500); tique();
+}
+function tique(){
+  if(!S || S.fim) return;
+  S.seg = Math.floor((Date.now()-S.t0)/1000);
+  $('tempo').textContent = mmss(S.seg);
+}
+const mmss = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+function ajustaCelula(){
+  if(!S) return;
+  const n = S.grade.length;
+  const largo = innerWidth > 860 ? innerWidth - 32 - 24 - 16 - 300 : innerWidth - 32 - 24;
+  const alto = innerHeight - 110;
+  const cel = Math.max(22, Math.min(46, Math.floor(Math.min(largo, innerWidth>860 ? alto : 9999)/n)));
+  document.documentElement.style.setProperty('--cell', cel+'px');
+}
+addEventListener('resize', ajustaCelula);
+
+function atualizaLista(){
+  $('lista').innerHTML = S.pal.map(p => `<li class="${p.achou?'ok':p.rev?'rev':''}">${p.w}</li>`).join('');
+  const a = S.pal.filter(p=>p.achou).length;
+  $('cont').textContent = `${a}/${S.pal.length}`;
+  $('barraProg').style.width = (100*a/S.pal.length)+'%';
+}
+function linhaSVG(r0,c0,r1,c1,cor,tracejada){
+  return `<line x1="${c0+.5}" y1="${r0+.5}" x2="${c1+.5}" y2="${r1+.5}" stroke="${cor}" stroke-width=".78" stroke-linecap="round" opacity="${tracejada?.35:.45}"${tracejada?' stroke-dasharray=".25 .2"':''}/>`;
+}
+function desenhaFixas(){
+  $('gFix').innerHTML = S.linhas.map(l => linhaSVG(l.r0,l.c0,l.r1,l.c1,l.cor,l.rev)).join('');
+}
+
+// ---------- seleção ----------
+let ini = null, atual = null, arrastando = false, pendente = null;
+function celulaDe(e){
+  const tab = $('tab'), r = tab.getBoundingClientRect(), n = S.grade.length;
+  const c = Math.floor((e.clientX - r.left) / r.width * n), l = Math.floor((e.clientY - r.top) / r.height * n);
+  if(c<0||l<0||c>=n||l>=n) return null;
+  return [l,c];
+}
+function encaixa(a, b){
+  const n = S.grade.length;
+  let dr = b[0]-a[0], dc = b[1]-a[1];
+  if(!dr && !dc) return a;
+  if(dr && dc && Math.abs(dr)!==Math.abs(dc)){
+    const ang = Math.round(Math.atan2(dr,dc)/(Math.PI/4));
+    const len = Math.max(Math.abs(dr),Math.abs(dc));
+    const sr = Math.round(Math.sin(ang*Math.PI/4)), sc = Math.round(Math.cos(ang*Math.PI/4));
+    let k = len;
+    while(k>0 && (a[0]+sr*k<0||a[0]+sr*k>=n||a[1]+sc*k<0||a[1]+sc*k>=n)) k--;
+    return [a[0]+sr*k, a[1]+sc*k];
+  }
+  return b;
+}
+function desenhaSel(a, b){
+  const cor = CORES[S.cor % CORES.length];
+  if(!a){ $('gSel').innerHTML=''; return; }
+  $('gSel').innerHTML = linhaSVG(a[0],a[1],b[0],b[1],cor,false);
+}
+function finaliza(a, b){
+  $('gSel').innerHTML = '';
+  if(a[0]===b[0] && a[1]===b[1]) return;
+  const dr = Math.sign(b[0]-a[0]), dc = Math.sign(b[1]-a[1]);
+  const L = Math.max(Math.abs(b[0]-a[0]), Math.abs(b[1]-a[1])) + 1;
+  let txt = '';
+  for(let i=0;i<L;i++) txt += S.grade[a[0]+dr*i][a[1]+dc*i];
+  const inv = [...txt].reverse().join('');
+  const p = S.pal.find(p => !p.achou && !p.rev && (p.k===txt || p.k===inv));
+  if(p){
+    p.achou = true;
+    S.linhas.push({r0:a[0],c0:a[1],r1:b[0],c1:b[1],cor:CORES[S.cor++ % CORES.length]});
+    desenhaFixas(); atualizaLista();
+    $('msg').style.color = 'var(--ok)';
+    $('msg').textContent = (p.k===inv && p.k!==txt ? 'Achou de trás para frente: ' : 'Muito bem! Você achou: ') + p.w;
+    if(S.pal.every(q=>q.achou||q.rev)) venceu();
+  } else {
+    const tab = $('tab'); tab.classList.remove('erro'); void tab.offsetWidth; tab.classList.add('erro');
+    $('msg').style.color = 'var(--acc)';
+    $('msg').textContent = 'Essa não está na lista. Tente de novo!';
+  }
+}
+const tab = $('tab');
+tab.addEventListener('pointerdown', e => {
+  if(!S || S.fim) return;
+  const c = celulaDe(e); if(!c) return;
+  e.preventDefault();
+  if(pendente){ const b = encaixa(pendente, c); const a = pendente; pendente = null; finaliza(a, b); return; }
+  ini = c; atual = c; arrastando = true;
+  try{ tab.setPointerCapture(e.pointerId); }catch(_){}
+  desenhaSel(ini, atual);
+});
+tab.addEventListener('pointermove', e => {
+  if(!arrastando) return;
+  const c = celulaDe(e); if(!c) return;
+  atual = encaixa(ini, c); desenhaSel(ini, atual);
+});
+function solta(){
+  if(!arrastando) return;
+  arrastando = false;
+  if(atual[0]===ini[0] && atual[1]===ini[1]){ pendente = ini; desenhaSel(ini, ini); $('msg').style.color='var(--muted)'; $('msg').textContent='Agora toque na última letra da palavra.'; }
+  else finaliza(ini, atual);
+}
+tab.addEventListener('pointerup', solta);
+tab.addEventListener('pointercancel', () => { arrastando=false; pendente=null; desenhaSel(null); });
+
+// ---------- fim ----------
+function venceu(){
+  S.fim = true; clearInterval(relogio); tique();
+  const nome = $('nomeAluno').value.trim();
+  const achadas = S.pal.filter(p=>p.achou).length;
+  $('fimTit').textContent = S.revel ? 'Fim de jogo' : (nome ? `Parabéns, ${nome}!` : 'Parabéns!');
+  $('fimTxt').textContent = S.revel
+    ? `Você encontrou ${achadas} de ${S.pal.length} palavras. Que tal tentar de novo?`
+    : `Você encontrou as ${S.pal.length} palavras do tema ${nomeTema()} no nível ${NIVEIS[S.nivel].nome} em ${mmss(S.seg)}.`;
+  setTimeout(() => { $('fim').classList.remove('hide'); $('deNovo').focus(); if(!S.revel) confete(); }, 450);
+}
+let armado = false, tArm;
+$('respostas').addEventListener('click', () => {
+  if(!S || S.fim) return;
+  if(!armado){ armado = true; $('respostas').textContent = 'Tem certeza? Clique de novo'; clearTimeout(tArm); tArm = setTimeout(()=>{armado=false; $('respostas').textContent='Mostrar respostas';}, 3000); return; }
+  armado = false; S.revel = true;
+  S.pal.filter(p=>!p.achou).forEach(p => { p.rev = true; S.linhas.push({r0:p.r0,c0:p.c0,r1:p.r1,c1:p.c1,cor:'#6b7280',rev:true}); });
+  desenhaFixas(); atualizaLista();
+  $('respostas').textContent = 'Respostas mostradas'; $('respostas').disabled = true;
+  S.fim = true; clearInterval(relogio);
+  $('msg').style.color='var(--muted)'; $('msg').textContent = 'As palavras que faltavam estão marcadas com traço cinza.';
+});
+$('nova').addEventListener('click', novaPartida);
+$('deNovo').addEventListener('click', novaPartida);
+function voltaInicio(){ clearInterval(relogio); S = null; pendente=null; $('fim').classList.add('hide'); $('jogo').classList.add('hide'); $('inicio').classList.remove('hide'); scrollTo(0,0); }
+$('voltar').addEventListener('click', voltaInicio);
+$('outro').addEventListener('click', voltaInicio);
+
+function confete(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('confete'), cx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const ps = Array.from({length:160}, () => ({x:Math.random()*cv.width, y:-20-Math.random()*cv.height*.5, vx:(Math.random()-.5)*3, vy:2+Math.random()*4, r:Math.random()*6, cor:sorteia(CORES), a:Math.random()*6}));
+  const t0 = performance.now();
+  (function passo(t){
+    cx.clearRect(0,0,cv.width,cv.height);
+    for(const p of ps){ p.x+=p.vx; p.y+=p.vy; p.a+=.1; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillStyle=p.cor; cx.fillRect(-4,-2,8+p.r,5); cx.restore(); }
+    if(t-t0 < 3500) requestAnimationFrame(passo); else cx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+
+// ---------- manter a partida se a página recarregar ----------
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({temaSel, nivelSel, nome:$('nomeAluno').value, minhas:$('listaMinhas').value, S}));
+function comeca(d){
+  d = d || {};
+  if(d.nome) $('nomeAluno').value = d.nome;
+  if(d.minhas) $('listaMinhas').value = d.minhas;
+  if(d.temaSel) marcaTema(d.temaSel);
+  if(d.nivelSel) marcaNivel(d.nivelSel);
+  if(d.S && d.S.grade){ S = d.S; S.t0 = Date.now() - S.seg*1000; montaJogo(); if(S.fim){ clearInterval(relogio); $('tempo').textContent = mmss(S.seg); } }
+}
+hot?.ready ? hot.ready(comeca) : comeca(hot?.data);
+}
+</script>
+</body>
+</html>

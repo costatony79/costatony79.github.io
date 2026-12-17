@@ -16,6 +16,7 @@ Endereço: https://costatony79.github.io/
 | Roleta do Stop | https://costatony79.github.io/roleta-do-stop/ |
 | WebQuest Caçadores de Estrelas | https://costatony79.github.io/webquest-constelacoes/ (nesta pasta, `webquest-constelacoes/`) |
 | WebQuest Detetives dos Gêneros | https://costatony79.github.io/webquest-generos/ (nesta pasta, `webquest-generos/`) |
+| Caça-palavras | https://costatony79.github.io/caca-palavras/ (nesta pasta, `caca-palavras/`) |
 | GrimórioFC | https://grimoriofc.online |
 | Urna Eletrônica | https://github.com/costatony79/urnaeletronica (roda no computador, com Node.js) |
 
@@ -33,3 +34,4 @@ Endereço: https://costatony79.github.io/
 - `ritmo-leitura/`: o app Ritmo de Leitura.
 - `webquest-constelacoes/`: a WebQuest Caçadores de Estrelas (Ciências, 5º ano).
 - `webquest-generos/`: a WebQuest Detetives dos Gêneros (Língua Portuguesa, 5º ano).
+- `caca-palavras/`: o jogo Caça-palavras (temas do 5º ano, três níveis).
