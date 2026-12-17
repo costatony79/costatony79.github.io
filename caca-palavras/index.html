@@ -418,7 +418,7 @@ tab.addEventListener('pointercancel', () => { arrastando=false; pendente=null; d
 // ---------- fim ----------
 // Endereço do ranking da turma (app da web da planilha do Google, termina em /exec).
 // Vazio: o ranking fica só neste navegador.
-const RANK_URL = '';
+const RANK_URL = 'https://script.google.com/macros/s/AKfycbwT0Q48kUftsMzmY5NsS87sqjFwQU_UyPsX_1bxNuqgr0lp1IBrWScJuEVrodzaNe5b/exec';
 const CHAVE = 'cacapalavras-ranking-v2';
 function lerRank(){ try{ return JSON.parse(localStorage.getItem(CHAVE)) || {}; }catch(_){ return {}; } }
 function gravarRank(r){ try{ localStorage.setItem(CHAVE, JSON.stringify(r)); }catch(_){} }
