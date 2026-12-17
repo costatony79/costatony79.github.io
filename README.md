@@ -17,6 +17,7 @@ Endereço: https://costatony79.github.io/
 | WebQuest Caçadores de Estrelas | https://costatony79.github.io/webquest-constelacoes/ (nesta pasta, `webquest-constelacoes/`) |
 | WebQuest Detetives dos Gêneros | https://costatony79.github.io/webquest-generos/ (nesta pasta, `webquest-generos/`) |
 | Caça-palavras | https://costatony79.github.io/caca-palavras/ (nesta pasta, `caca-palavras/`) |
+| Biblioteca da turma | https://costatony79.github.io/biblioteca/ (nesta pasta, `biblioteca/`) |
 | GrimórioFC | https://grimoriofc.online |
 | Urna Eletrônica | https://github.com/costatony79/urnaeletronica (roda no computador, com Node.js) |
 
@@ -35,3 +36,4 @@ Endereço: https://costatony79.github.io/
 - `webquest-constelacoes/`: a WebQuest Caçadores de Estrelas (Ciências, 5º ano).
 - `webquest-generos/`: a WebQuest Detetives dos Gêneros (Língua Portuguesa, 5º ano).
 - `caca-palavras/`: o jogo Caça-palavras (temas do 5º ano, três níveis).
+- `biblioteca/`: a Biblioteca da turma (livros em PDF da pasta `livros_pdf_site` do Google Drive, lidos por um Apps Script; o código do script está em `biblioteca-apps-script.gs`).

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca da turma</title>
+<meta name="claude:search" content="Biblioteca digital da turma: estante com os livros em PDF de uma pasta do Google Drive, com capa, número de páginas e tempo estimado de leitura. O aluno abre o livro num leitor com páginas, zoom e o tempo que falta para terminar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3ff,#11162a);--ink:light-dark(#14203d,#eef1fb);--card:light-dark(#fff,#1d2440);--soft:light-dark(#e2eaff,#27305a);--muted:light-dark(#4c587a,#aab3d4);--band:#1d3f8f;--acc:#ffb703;--ok:#16a34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito","Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito",sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:800;background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#estante header{background:var(--band);color:#fff;padding:28px 16px 70px}
+#estante .topo{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+#estante h1{font-size:clamp(36px,6vw,54px)}
+#estante header p{margin:6px 0 0;font-weight:700;opacity:.85}
+.ritmo{background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;font-weight:700}
+.ritmo label{display:block;font-size:14px}
+.ritmo select{background:#fff;color:#14203d;border:0;border-radius:10px;padding:8px 10px;min-height:44px;font-weight:800}
+.ferr{max-width:1240px;margin:-44px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:10px}
+.ferr input{flex:1 1 260px;min-height:52px;border-radius:16px;border:0;padding:10px 16px;font-size:17px;background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.ferr select{min-height:52px;border-radius:16px;border:0;padding:0 14px;background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+#status{max-width:1240px;margin:18px auto 0;padding:0 16px;font-weight:700;color:var(--muted)}
+#livros{max-width:1240px;margin:12px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.livro{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;text-align:left;padding:0;min-height:0}
+.livro .capa{aspect-ratio:3/4;background:var(--soft) center/cover no-repeat;position:relative;display:grid;place-items:center;font-family:"Baloo 2";font-size:44px;color:var(--muted)}
+.livro .capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.livro .info{padding:10px 12px 14px;display:flex;flex-direction:column;gap:4px}
+.livro b{font-family:"Baloo 2";font-size:19px;line-height:1.15}
+.livro small{color:var(--muted);font-weight:700;font-size:14px}
+.livro .dados{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.livro .tag{background:var(--soft);border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px}
+.livro .tag.t{background:var(--acc);color:#14203d}
+.livro .cont{color:var(--ok);font-weight:800;font-size:14px}
+.vazio{grid-column:1/-1;background:var(--card);border-radius:18px;padding:28px;text-align:center;font-weight:700}
+</style>
+
+<section id="estante">
+  <header>
+    <div class="topo">
+      <div>
+        <h1>Biblioteca da turma</h1>
+        <p>Escolha um livro e boa leitura!</p>
+      </div>
+      <div class="ritmo">
+        <label for="ppm">Meu ritmo de leitura</label>
+        <select id="ppm">
+          <option value="70">Devagar · 70 palavras/min</option>
+          <option value="100" selected>Normal · 100 palavras/min</option>
+          <option value="130">Rápido · 130 palavras/min</option>
+          <option value="170">Muito rápido · 170 palavras/min</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <div class="ferr">
+    <input id="busca" type="search" placeholder="Procurar livro pelo nome" aria-label="Procurar livro pelo nome">
+    <select id="ordem" aria-label="Ordenar livros">
+      <option value="nome">Ordem alfabética</option>
+      <option value="curto">Mais curtos primeiro</option>
+      <option value="longo">Mais longos primeiro</option>
+    </select>
+  </div>
+  <p id="status" role="status">Carregando os livros…</p>
+  <div id="livros"></div>
+</section>
+
+<style>
+#leitor{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+.barra{background:var(--band);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px}
+.barra h2{font-size:22px;margin-right:auto;flex:1 1 200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barra button{background:rgba(255,255,255,.15);color:#fff}
+.barra .pg{display:flex;align-items:center;gap:6px;font-weight:800}
+.barra .pg input{width:64px;min-height:40px;border-radius:10px;border:0;text-align:center;font-weight:800}
+#falta{background:var(--acc);color:#14203d;border-radius:999px;padding:4px 12px;font-weight:800}
+.prog{height:6px;background:rgba(0,0,0,.15)}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#palco{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px;position:relative}
+#palco canvas{background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:none}
+#aviso{position:absolute;top:40%;left:0;right:0;text-align:center;font-weight:800;font-size:18px}
+.lado{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;font-size:24px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#ant{left:10px}#prox{right:10px}
+@media(max-width:600px){.lado{top:auto;bottom:14px;transform:none;opacity:.9}}
+</style>
+
+<section id="leitor" class="hide" aria-label="Leitor de livro">
+  <div class="barra">
+    <button id="voltar">← Estante</button>
+    <h2 id="titulo"></h2>
+    <span class="pg"><label for="pgNum">Página</label><input id="pgNum" inputmode="numeric" autocomplete="off"> de <span id="pgTot">–</span></span>
+    <button id="menos" aria-label="Diminuir zoom">A−</button>
+    <button id="mais" aria-label="Aumentar zoom">A+</button>
+    <span id="falta">Calculando…</span>
+  </div>
+  <div class="prog"><i id="barraProg"></i></div>
+  <div id="palco"><canvas id="tela"></canvas><p id="aviso" role="status"></p></div>
+  <button class="lado" id="ant" aria-label="Página anterior">‹</button>
+  <button class="lado" id="prox" aria-label="Próxima página">›</button>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+// Endereço do app da web da planilha/Drive (termina em /exec)
+const API = 'https://script.google.com/macros/s/AKfycbzUJgXvfatp0N9H7q3N5CwZTt4wKIJ7M-SnlSaelORbFSh01KiSr1GLqMZVuN4qZqO69g/exec';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_){} };
+const le = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(_){ return d; } };
+
+let LIVROS = [], ppm = le('bib-ppm', 100);
+const cachePdf = new Map();   // id -> Uint8Array
+const calc = le('bib-calc', {}); // id -> {v,p,w,pp:[palavras por página]}
+$('ppm').value = String(ppm);
+
+// ---------- tempo de leitura ----------
+function minutos(palavras, paginas){
+  if(!paginas) return null;
+  if(palavras == null) return null;
+  if(palavras < paginas * 5) return Math.max(1, Math.round(paginas * 0.75)); // PDF sem texto (escaneado ou só imagens)
+  return Math.max(1, Math.round(palavras / ppm));
+}
+function fmt(min){
+  if(min == null) return '';
+  if(min < 60) return `≈ ${min} min`;
+  const h = Math.floor(min/60), m = min % 60;
+  return `≈ ${h} h${m ? ' ' + m + ' min' : ''}`;
+}
+
+// ---------- API ----------
+async function api(qs){
+  const r = await fetch(API + (qs ? '?' + qs : ''));
+  const d = await r.json();
+  if(!d.ok) throw new Error(d.erro || 'erro');
+  return d;
+}
+function b64(s){ const bin = atob(s), u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+async function bytesDo(l){
+  if(cachePdf.has(l.id)) return cachePdf.get(l.id);
+  const d = await api('pdf=' + encodeURIComponent(l.id));
+  const u = b64(d.b64); cachePdf.set(l.id, u); return u;
+}
+
+// conta páginas e palavras de um PDF
+async function analisa(doc){
+  const pp = [];
+  for(let i=1;i<=doc.numPages;i++){
+    const pg = await doc.getPage(i);
+    const t = await pg.getTextContent();
+    const txt = t.items.map(x => x.str).join(' ');
+    pp.push((txt.match(/[\p{L}\p{N}]+/gu) || []).length);
+  }
+  return pp;
+}
+
+// ---------- estante ----------
+function infoDe(l){
+  const c = calc[l.id];
+  if(c && c.v === l.v) return {p:c.p, w:c.w};
+  if(l.paginas) return {p:l.paginas, w:l.palavras};
+  return null;
+}
+function desenhaEstante(){
+  const q = $('busca').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let ls = LIVROS.filter(l => !q || l.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q));
+  const o = $('ordem').value, tam = l => { const i = infoDe(l); return i ? minutos(i.w, i.p) : null; };
+  const cmp = (x, y, dir) => (x == null) - (y == null) || dir * ((x ?? 0) - (y ?? 0));
+  if(o === 'curto') ls = [...ls].sort((a,b) => cmp(tam(a), tam(b), 1));
+  if(o === 'longo') ls = [...ls].sort((a,b) => cmp(tam(a), tam(b), -1));
+  if(!LIVROS.length){ $('livros').innerHTML = '<div class="vazio">Ainda não há livros na estante. Coloque arquivos PDF na pasta <b>livros_pdf_site</b> do Google Drive e eles aparecem aqui.</div>'; return; }
+  if(!ls.length){ $('livros').innerHTML = '<div class="vazio">Nenhum livro com esse nome.</div>'; return; }
+  $('livros').innerHTML = ls.map(l => {
+    const i = infoDe(l), ult = le('bib-pag-' + l.id, 0);
+    const dados = i
+      ? `<span class="tag">${i.p} página${i.p>1?'s':''}</span><span class="tag t">${fmt(minutos(i.w, i.p))}</span>`
+      : `<span class="tag">contando páginas…</span>`;
+    return `<button class="livro" data-id="${esc(l.id)}">
+      <span class="capa" aria-hidden="true">📖<img alt="" loading="lazy" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(l.id)}&sz=w400" onerror="this.remove()"></span>
+      <span class="info"><b>${esc(l.nome)}</b>${l.colecao ? `<small>${esc(l.colecao)}</small>` : ''}
+      <span class="dados">${dados}</span>
+      ${ult > 1 && i && ult < i.p ? `<span class="cont">Continuar na página ${ult}</span>` : ''}</span></button>`;
+  }).join('');
+}
+$('livros').addEventListener('click', e => { const b = e.target.closest('.livro'); if(b) location.hash = 'ler-' + b.dataset.id; });
+$('busca').addEventListener('input', desenhaEstante);
+$('ordem').addEventListener('change', desenhaEstante);
+$('ppm').addEventListener('change', () => { ppm = +$('ppm').value; guarda('bib-ppm', ppm); desenhaEstante(); atualizaFalta(); });
+
+// conta, um livro de cada vez, os que ainda não têm páginas
+let contando = false;
+async function contaPendentes(){
+  if(contando) return; contando = true;
+  for(const l of LIVROS){
+    if(infoDe(l)) continue;
+    try{
+      const u = await bytesDo(l);
+      const doc = await pdfjsLib.getDocument({data: u.slice()}).promise;
+      const pp = await analisa(doc);
+      const w = pp.reduce((a,b)=>a+b,0);
+      calc[l.id] = {v:l.v, p:doc.numPages, w, pp}; guarda('bib-calc', calc);
+      fetch(API, {method:'POST', body:JSON.stringify({id:l.id, p:doc.numPages, w})}).catch(()=>{});
+      if(cachePdf.size > 3) cachePdf.delete(cachePdf.keys().next().value);
+      desenhaEstante();
+    }catch(_){}
+  }
+  contando = false;
+}
+
+async function carregaEstante(){
+  if(!API){ $('status').textContent = 'A biblioteca ainda não foi ligada ao Google Drive.'; LIVROS = []; desenhaEstante(); return; }
+  try{
+    const d = await api('');
+    LIVROS = d.livros;
+    $('status').textContent = LIVROS.length ? `${LIVROS.length} livro${LIVROS.length>1?'s':''} na estante` : '';
+    desenhaEstante(); contaPendentes();
+  }catch(_){
+    $('status').textContent = 'Não consegui abrir a estante agora. Verifique a internet e recarregue a página.';
+  }
+}
+
+// ---------- leitor ----------
+let doc = null, atual = null, pag = 1, zoom = 1, pp = null, desenhando = false, pendente = null;
+async function abre(id){
+  const l = LIVROS.find(x => x.id === id);
+  if(!l){ location.hash = ''; return; }
+  atual = l; doc = null; pp = null;
+  $('estante').classList.add('hide'); $('leitor').classList.remove('hide');
+  $('titulo').textContent = l.nome; $('pgTot').textContent = '–'; $('pgNum').value = '';
+  $('falta').textContent = 'Abrindo…'; $('aviso').textContent = 'Abrindo o livro…';
+  const cv = $('tela'); cv.width = cv.height = 0;
+  try{
+    const u = await bytesDo(l);
+    if(atual !== l) return;
+    doc = await pdfjsLib.getDocument({data: u.slice()}).promise;
+    $('pgTot').textContent = doc.numPages;
+    pag = Math.min(Math.max(1, le('bib-pag-' + l.id, 1)), doc.numPages);
+    $('aviso').textContent = '';
+    await desenha();
+    const c = calc[l.id];
+    if(c && c.v === l.v && c.pp) pp = c.pp;
+    else {
+      $('falta').textContent = 'Calculando o tempo…';
+      pp = await analisa(doc);
+      const w = pp.reduce((a,b)=>a+b,0);
+      calc[l.id] = {v:l.v, p:doc.numPages, w, pp}; guarda('bib-calc', calc);
+      fetch(API, {method:'POST', body:JSON.stringify({id:l.id, p:doc.numPages, w})}).catch(()=>{});
+    }
+    atualizaFalta();
+  }catch(_){
+    $('aviso').textContent = 'Não consegui abrir este livro. Tente de novo em instantes.';
+    $('falta').textContent = '';
+  }
+}
+async function desenha(){
+  if(!doc) return;
+  if(desenhando){ pendente = true; return; }
+  desenhando = true;
+  const pg = await doc.getPage(pag);
+  const base = pg.getViewport({scale:1});
+  const larg = Math.min($('palco').clientWidth - 32, 1000);
+  const alt = $('palco').clientHeight - 32;
+  const caber = Math.min(larg / base.width, alt / base.height);
+  const esc2 = Math.max(.3, caber * zoom);
+  const dpr = window.devicePixelRatio || 1;
+  const vp = pg.getViewport({scale: esc2 * dpr});
+  const cv = $('tela');
+  cv.width = vp.width; cv.height = vp.height;
+  cv.style.width = (vp.width/dpr) + 'px'; cv.style.height = (vp.height/dpr) + 'px';
+  await pg.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+  $('pgNum').value = pag;
+  $('barraProg').style.width = (100 * pag / doc.numPages) + '%';
+  $('ant').disabled = pag <= 1; $('prox').disabled = pag >= doc.numPages;
+  guarda('bib-pag-' + atual.id, pag);
+  atualizaFalta();
+  desenhando = false;
+  if(pendente){ pendente = false; desenha(); }
+}
+function atualizaFalta(){
+  if(!doc || !pp) return;
+  if(pag >= doc.numPages){ $('falta').textContent = 'Última página!'; return; }
+  const total = pp.reduce((a,b)=>a+b,0);
+  const resto = pp.slice(pag).reduce((a,b)=>a+b,0);
+  const min = total < doc.numPages * 5 ? Math.max(1, Math.round((doc.numPages - pag) * .75)) : Math.max(1, Math.round(resto / ppm));
+  $('falta').textContent = 'Faltam ' + fmt(min);
+}
+const vai = n => { if(!doc) return; const p = Math.min(Math.max(1, n), doc.numPages); if(p !== pag){ pag = p; $('palco').scrollTop = 0; desenha(); } };
+$('ant').addEventListener('click', () => vai(pag - 1));
+$('prox').addEventListener('click', () => vai(pag + 1));
+$('pgNum').addEventListener('change', () => vai(parseInt($('pgNum').value, 10) || pag));
+$('mais').addEventListener('click', () => { zoom = Math.min(3, zoom + .25); desenha(); });
+$('menos').addEventListener('click', () => { zoom = Math.max(.5, zoom - .25); desenha(); });
+$('voltar').addEventListener('click', () => { location.hash = ''; });
+addEventListener('keydown', e => {
+  if($('leitor').classList.contains('hide') || e.target.tagName === 'INPUT') return;
+  if(e.key === 'ArrowRight' || e.key === 'PageDown') vai(pag + 1);
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp') vai(pag - 1);
+});
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(desenha, 150); });
+
+function rota(){
+  const h = location.hash.slice(1);
+  if(h.startsWith('ler-') && LIVROS.length) abre(h.slice(4));
+  else { atual = null; doc = null; $('leitor').classList.add('hide'); $('estante').classList.remove('hide'); desenhaEstante(); }
+}
+addEventListener('hashchange', rota);
+carregaEstante().then(rota);
+}
+</script>
+</body>
+</html>
