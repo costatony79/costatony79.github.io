@@ -119,6 +119,9 @@
         <button class="nav-link active" id="aba-escolar" type="button" role="tab" aria-controls="painel-escolar" aria-selected="true" data-aba="escolar">Escolar <span class="badge rounded-pill bg-light text-dark ms-1">6</span></button>
       </li>
       <li class="nav-item" role="presentation">
+        <button class="nav-link" id="aba-webquests" type="button" role="tab" aria-controls="painel-webquests" aria-selected="false" data-aba="webquests">WebQuests <span class="badge rounded-pill bg-light text-dark ms-1">2</span></button>
+      </li>
+      <li class="nav-item" role="presentation">
         <button class="nav-link" id="aba-turma" type="button" role="tab" aria-controls="painel-turma" aria-selected="false" data-aba="turma">Gestão da turma <span class="badge rounded-pill bg-light text-dark ms-1">3</span></button>
       </li>
       <li class="nav-item" role="presentation">
@@ -185,33 +188,7 @@
         </article>
       </div>
 
-      <div class="col">
-        <article class="card h-100 shadow-sm card-app">
-          <img src="img/apps/webquest.jpg" class="card-img-top foto" alt="Página inicial da WebQuest Caçadores de Estrelas" loading="lazy">
-          <div class="card-body">
-            <span class="badge bg-primary mb-2">Ciências</span>
-            <h3 class="h5 card-title">WebQuest Caçadores de Estrelas</h3>
-            <p class="card-text">WebQuest sobre constelações e telescópios: em grupo, os estudantes pesquisam em cinco estações, respondem na própria página e criam o Cartão do Céu.</p>
-          </div>
-          <div class="card-footer bg-white border-0 pt-0 pb-3">
-            <a href="webquest-constelacoes/" class="btn btn-primary w-100">Abrir</a>
-          </div>
-        </article>
-      </div>
 
-      <div class="col">
-        <article class="card h-100 shadow-sm card-app">
-          <img src="img/apps/webquest-generos.jpg" class="card-img-top foto" alt="Página inicial da WebQuest Detetives dos Gêneros" loading="lazy">
-          <div class="card-body">
-            <span class="badge bg-success mb-2">Leitura</span>
-            <h3 class="h5 card-title">WebQuest Detetives dos Gêneros</h3>
-            <p class="card-text">WebQuest sobre poema, ciberpoema, cordel, mito e lenda: estações de pesquisa, um desafio para descobrir o gênero de cada trecho e uma sextilha de cordel para o varal da turma.</p>
-          </div>
-          <div class="card-footer bg-white border-0 pt-0 pb-3">
-            <a href="webquest-generos/" class="btn btn-primary w-100">Abrir</a>
-          </div>
-        </article>
-      </div>
 
       <div class="col">
         <article class="card h-100 shadow-sm card-app">
@@ -243,6 +220,41 @@
 
       </div>
     </div>
+    <div class="painel-aba" id="painel-webquests" role="tabpanel" aria-labelledby="aba-webquests" hidden>
+      <p class="text-muted mb-4">Pesquisas guiadas na internet: os estudantes seguem as estações, respondem às perguntas e imprimem ou copiam as respostas.</p>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+      <div class="col">
+        <article class="card h-100 shadow-sm card-app">
+          <img src="img/apps/webquest.jpg" class="card-img-top foto" alt="Página inicial da WebQuest Caçadores de Estrelas" loading="lazy">
+          <div class="card-body">
+            <span class="badge bg-primary mb-2">Ciências</span>
+            <h3 class="h5 card-title">WebQuest Caçadores de Estrelas</h3>
+            <p class="card-text">WebQuest sobre constelações e telescópios: em grupo, os estudantes pesquisam em cinco estações, respondem na própria página e criam o Cartão do Céu.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <a href="webquest-constelacoes/" class="btn btn-primary w-100">Abrir</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card h-100 shadow-sm card-app">
+          <img src="img/apps/webquest-generos.jpg" class="card-img-top foto" alt="Página inicial da WebQuest Detetives dos Gêneros" loading="lazy">
+          <div class="card-body">
+            <span class="badge bg-success mb-2">Leitura</span>
+            <h3 class="h5 card-title">WebQuest Detetives dos Gêneros</h3>
+            <p class="card-text">WebQuest sobre poema, ciberpoema, cordel, mito e lenda: estações de pesquisa, um desafio para descobrir o gênero de cada trecho e uma sextilha de cordel para o varal da turma.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <a href="webquest-generos/" class="btn btn-primary w-100">Abrir</a>
+          </div>
+        </article>
+      </div>
+
+      </div>
+    </div>
+
     <div class="painel-aba" id="painel-turma" role="tabpanel" aria-labelledby="aba-turma" hidden>
       <p class="text-muted mb-4">Ferramentas para organizar a turma: grupos, eleição de líder e a plataforma das turmas.</p>
       <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
@@ -380,7 +392,7 @@
 </footer>
 
 <script>
-  // Abas dos aplicativos. A aba escolhida fica no endereço (#escolar, #turma, #diversao) e pode ser compartilhada.
+  // Abas dos aplicativos. A aba escolhida fica no endereço (#escolar, #webquests, #turma, #diversao) e pode ser compartilhada.
   (function () {
     var botoes = Array.prototype.slice.call(document.querySelectorAll(".abas-apps [data-aba]"));
     function abrir(nome, foco) {
@@ -409,6 +421,12 @@
         abrir(prox.getAttribute("data-aba"), true);
         if (history.replaceState) history.replaceState(null, "", "#" + prox.getAttribute("data-aba"));
       });
+    });
+    // O número em cada aba é a quantidade de cartões do painel.
+    botoes.forEach(function (b) {
+      var n = document.querySelectorAll("#painel-" + b.getAttribute("data-aba") + " .card-app").length;
+      var badge = b.querySelector(".badge");
+      if (badge) badge.textContent = n;
     });
     var inicial = location.hash.replace("#", "");
     abrir(inicial);
